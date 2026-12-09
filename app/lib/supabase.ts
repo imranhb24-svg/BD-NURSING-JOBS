@@ -11,6 +11,7 @@ export type Row = {
   description?: string | null;
   link?: string | null;
   source_url?: string | null;
+  image_url?: string | null;
 };
 
 // Supabase থেকে প্রকাশিত তথ্য পড়ে। সমস্যা হলে ফাঁকা তালিকা দেয়, সাইট ভাঙে না।

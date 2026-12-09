@@ -5,30 +5,41 @@ import { useState } from "react";
 import Ico from "./xicons";
 import { LOGO, LOGO_W, LOGO_H } from "./logoData";
 
-export const links = [
+type Item = { href: string; label: string; sub?: [string, string][] };
+export const nav: Item[] = [
   { href: "/", label: "হোম" },
-  { href: "/jobs", label: "চাকরি" },
-  { href: "/cv-service", label: "CV তৈরি" },
+  { href: "/jobs", label: "চাকরি", sub: [["সকল চাকরি", "/jobs"], ["সরকারি চাকরি", "/jobs?type=সরকারি"], ["বেসরকারি চাকরি", "/jobs?type=বেসরকারি"], ["এনজিও", "/jobs?type=এনজিও"], ["বিদেশে চাকরি", "/jobs?type=বিদেশে"]] },
+  { href: "/cv-service", label: "CV তৈরি", sub: [["CV তৈরি", "/cv-service"], ["কভার লেটার", "/cv-service"], ["আবেদন সেবা", "/cv-service"]] },
   { href: "/news", label: "নিউজ" },
   { href: "/results", label: "রেজাল্ট" },
   { href: "/mcq", label: "MCQ পরীক্ষা" },
-  { href: "/articles", label: "আর্টিকেল" },
+  { href: "/articles", label: "আরও", sub: [["আর্টিকেল", "/articles"], ["যোগাযোগ", "/contact"], ["আমাদের সম্পর্কে", "/about"]] },
 ];
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const path = usePathname() || "/";
-  const on = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
+  const on = (h: string) => (h === "/" ? path === "/" : h === "/articles" ? false : path.startsWith(h));
   return (
     <header className="xhdr">
       <div className="wrap xbar">
         <Link href="/" className="xlogo" aria-label="BDNursingJobs হোম">
           <img src={LOGO} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" />
+          <small>Jobs • Career • Results • Nursing News</small>
         </Link>
         <nav className="xnav">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className={on(l.href) ? "on" : ""}>{l.label}</Link>
-          ))}
+          {nav.map((l) =>
+            l.sub ? (
+              <div key={l.label} className="xdd">
+                <Link href={l.href} className={on(l.href) ? "on" : ""}>{l.label}<Ico name="chev" size={14} /></Link>
+                <div className="xdm">{l.sub.map(([t, h]) => <Link key={t} href={h}>{t}</Link>)}</div>
+              </div>
+            ) : (
+              <Link key={l.label} href={l.href} className={on(l.href) ? "on" : ""}>
+                {l.href === "/" && <Ico name="home" size={17} />}{l.label}
+              </Link>
+            )
+          )}
         </nav>
         <div style={{ display: "flex", gap: 8 }}>
           <Link href="/jobs" className="xsrch" aria-label="চাকরি খুঁজুন"><Ico name="search" size={20} /></Link>
@@ -40,9 +51,13 @@ export default function SiteHeader() {
         </div>
       </div>
       <nav className={open ? "xmnav open" : "xmnav"} onClick={() => setOpen(false)}>
-        {links.map((l) => (
-          <Link key={l.href} href={l.href} className={on(l.href) ? "on" : ""}>{l.label}</Link>
+        {nav.map((l) => (
+          <div key={l.label}>
+            <Link href={l.href} className={on(l.href) ? "on" : ""}>{l.label}</Link>
+            {l.sub && l.href === "/jobs" && l.sub.slice(1).map(([t, h]) => <Link key={t} href={h} className="sub">{t}</Link>)}
+          </div>
         ))}
+        <Link href="/contact">যোগাযোগ</Link>
       </nav>
     </header>
   );

@@ -32,6 +32,7 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = 
       { k: "title", l: "শিরোনাম", req: true },
       { k: "summary", l: "সংক্ষেপ", t: "area" },
       { k: "body", l: "পুরো লেখা", t: "area" },
+      { k: "image_url", l: "ছবির লিংক (ঐচ্ছিক)", hint: "ছবির সরাসরি লিংক, https:// দিয়ে শুরু" },
       { k: "source_url", l: "সূত্রের লিংক", hint: "https:// দিয়ে শুরু" },
     ],
   },

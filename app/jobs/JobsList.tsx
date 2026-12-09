@@ -12,9 +12,9 @@ function fmt(d: string | null) {
   return isNaN(x.getTime()) ? "—" : x.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
 }
 
-export default function JobsList({ jobs, initialQ = "" }: { jobs: Job[]; initialQ?: string }) {
+export default function JobsList({ jobs, initialQ = "", initialType = "সব" }: { jobs: Job[]; initialQ?: string; initialType?: string }) {
   const [q, setQ] = useState(initialQ);
-  const [type, setType] = useState("সব");
+  const [type, setType] = useState(types.includes(initialType) ? initialType : "সব");
   const [district, setDistrict] = useState("সব জেলা");
   const districts = ["সব জেলা", ...Array.from(new Set(jobs.map((j) => j.district).filter(Boolean) as string[]))];
 

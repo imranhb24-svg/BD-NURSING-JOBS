@@ -22,6 +22,7 @@ export default async function DetailView({ table, id, crumb, back }: { table: st
       <PageHead title={row.title} crumb={crumb} />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
         <div className="panel prose" style={{ padding: 32 }}>
+          {row.image_url && <img src={row.image_url} alt="" style={{ width: "100%", maxHeight: 380, objectFit: "cover", borderRadius: 14, marginBottom: 14 }} />}
           <p style={{ color: "#6B5863", fontSize: 15 }}>{fmtDate(row.published_on ?? row.created_at)}</p>
           {row.summary && <p style={{ fontWeight: 600 }}>{row.summary}</p>}
           {text && <p style={{ whiteSpace: "pre-wrap" }}>{text}</p>}

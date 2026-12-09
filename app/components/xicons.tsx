@@ -10,10 +10,15 @@ const P: Record<string, string> = {
   tg: "M21 4L3 11l6 2 2 6 3-4 5 4z",
   wa: "M12 21a9 9 0 1 0-8-5l-1 5 5-1a9 9 0 0 0 4 1zM9 8c0 4 3 7 7 7l1-2-3-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-3z",
   doc: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  home: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",
+  chev: "M6 9l6 6 6-6",
+  pin: "M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z",
+  heart: "M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z",
 };
-export default function Ico({ name, size = 20, stroke = 2 }: { name: string; size?: number; stroke?: number }) {
+export default function Ico({ name, size = 20, stroke = 2, fill = false }: { name: string; size?: number; stroke?: number; fill?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={fill ? "currentColor" : "none"} stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={P[name]} />
     </svg>
   );
