@@ -2,15 +2,21 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AdSlot } from "../components/SiteShell";
-import { jobs } from "./data";
+import type { Job } from "./data";
 
 const types = ["সব", "সরকারি", "বেসরকারি", "এনজিও", "বিদেশে"];
-const districts = ["সব জেলা", ...Array.from(new Set(jobs.map((j) => j.district)))];
 
-export default function JobsList() {
+function fmt(d: string | null) {
+  if (!d) return "—";
+  const x = new Date(d);
+  return isNaN(x.getTime()) ? "—" : x.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
+}
+
+export default function JobsList({ jobs }: { jobs: Job[] }) {
   const [q, setQ] = useState("");
   const [type, setType] = useState("সব");
   const [district, setDistrict] = useState("সব জেলা");
+  const districts = ["সব জেলা", ...Array.from(new Set(jobs.map((j) => j.district).filter(Boolean) as string[]))];
 
   const list = jobs.filter(
     (j) =>
@@ -40,15 +46,15 @@ export default function JobsList() {
 
       {list.map((j, i) => (
         <div key={j.id}>
-          <Link href="#" className="job">
+          <Link href={`/jobs/${j.id}`} className="job">
             <span className="lg">{j.title[0]}</span>
             <span className="jm">
               <span className="jt">{j.title}</span>
-              <span className="jo">{j.org} · {j.district}</span>
+              <span className="jo">{j.org}{j.district ? ` · ${j.district}` : ""}</span>
             </span>
             <span className="jr">
               <span className="tg">{j.type}</span>
-              <span className="dl">শেষ: [তারিখ]</span>
+              <span className="dl">শেষ: {fmt(j.deadline)}</span>
             </span>
           </Link>
           {i === 2 && <div style={{ margin: "20px 0" }}><AdSlot /></div>}
@@ -56,7 +62,9 @@ export default function JobsList() {
       ))}
 
       {list.length === 0 && (
-        <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>কোনো বিজ্ঞপ্তি পাওয়া যায়নি। অন্য ফিল্টার চেষ্টা করুন।</div>
+        <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>
+          {jobs.length === 0 ? "এখনো কোনো বিজ্ঞপ্তি যোগ করা হয়নি।" : "কোনো বিজ্ঞপ্তি পাওয়া যায়নি। অন্য ফিল্টার চেষ্টা করুন।"}
+        </div>
       )}
     </section>
   );

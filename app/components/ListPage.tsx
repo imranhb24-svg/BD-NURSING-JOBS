@@ -11,6 +11,7 @@ export default function ListPage({ title, crumb, intro, items }: { title: string
       <PageHead title={title} crumb={crumb} intro={intro} />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
         <div className="panel">
+          {items.length === 0 && <p style={{ margin: 0, textAlign: "center", color: "#6B5863" }}>এখনো কিছু যোগ করা হয়নি।</p>}
           {items.map((it, i) => (
             <Fragment key={i}>
               <Link href={it.href ?? "#"} className="rw">

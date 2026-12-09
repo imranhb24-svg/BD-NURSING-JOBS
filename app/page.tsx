@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteShell from "./components/SiteShell";
 import Icon from "./components/icons";
-import { jobs } from "./jobs/data";
+import { sbGet, fmtDate, type Row } from "./lib/supabase";
+import type { Job } from "./jobs/data";
 
 export const metadata: Metadata = {
   title: "BD Nursing Jobs",
@@ -18,7 +19,14 @@ const tiles = [
   { icon: "art", href: "/articles", t: "আর্টিকেল", d: "শিক্ষা ও পেশাগত তথ্য" },
 ];
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const [jobs, news, results] = await Promise.all([
+    sbGet<Job>("jobs", "order=created_at.desc&limit=4"),
+    sbGet<Row>("news", "order=created_at.desc&limit=4"),
+    sbGet<Row>("results", "order=created_at.desc&limit=4"),
+  ]);
   return (
     <SiteShell>
       <section style={{ position: "relative", overflow: "hidden", background: "#4A0029", color: "#fff", padding: "72px 0 150px" }}>
@@ -50,24 +58,27 @@ export default function HomePage() {
 
       <section className="wrap" style={{ paddingTop: 64 }}>
         <div className="sh"><h2>সর্বশেষ নিয়োগ বিজ্ঞপ্তি</h2><Link href="/jobs">সব দেখুন →</Link></div>
-        {jobs.slice(0, 4).map((j) => (
-          <Link key={j.id} href="/jobs" className="job">
+        {jobs.map((j) => (
+          <Link key={j.id} href={`/jobs/${j.id}`} className="job">
             <span className="lg">{j.title[0]}</span>
-            <span className="jm"><span className="jt">{j.title}</span><span className="jo">{j.org} · {j.district}</span></span>
-            <span className="jr"><span className="tg">{j.type}</span><span className="dl">শেষ: [তারিখ]</span></span>
+            <span className="jm"><span className="jt">{j.title}</span><span className="jo">{j.org}{j.district ? ` · ${j.district}` : ""}</span></span>
+            <span className="jr"><span className="tg">{j.type}</span><span className="dl">শেষ: {fmtDate(j.deadline)}</span></span>
           </Link>
         ))}
+        {jobs.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>শীঘ্রই নতুন বিজ্ঞপ্তি আসছে।</div>}
       </section>
 
       <section className="wrap" style={{ paddingTop: 40 }}>
         <div className="two" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
           <div className="panel">
             <div className="sh"><h2>নিউজ</h2><Link href="/news">সব →</Link></div>
-            {[1, 2, 3, 4].map((n) => <Link key={n} href="/news" className="rw"><span>[নার্সিং বা স্বাস্থ্য বিষয়ক শিরোনাম]</span><span className="mu">[তারিখ]</span></Link>)}
+            {news.map((n) => <Link key={n.id} href={`/news/${n.id}`} className="rw"><span>{n.title}</span><span className="mu">{fmtDate(n.created_at)}</span></Link>)}
+            {news.length === 0 && <p style={{ margin: 0, color: "#6B5863" }}>এখনো কিছু যোগ করা হয়নি।</p>}
           </div>
           <div className="panel">
             <div className="sh"><h2>রেজাল্ট</h2><Link href="/results">সব →</Link></div>
-            {[1, 2, 3, 4].map((n) => <Link key={n} href="/results" className="rw"><span>[পরীক্ষার নাম] ফলাফল</span><span className="mu">[তারিখ]</span></Link>)}
+            {results.map((n) => <Link key={n.id} href={`/results/${n.id}`} className="rw"><span>{n.title}</span><span className="mu">{fmtDate(n.published_on ?? n.created_at)}</span></Link>)}
+            {results.length === 0 && <p style={{ margin: 0, color: "#6B5863" }}>এখনো কিছু যোগ করা হয়নি।</p>}
           </div>
         </div>
       </section>
