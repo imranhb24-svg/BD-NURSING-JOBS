@@ -1,0 +1,63 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { AdSlot } from "../components/SiteShell";
+import { jobs } from "./data";
+
+const types = ["সব", "সরকারি", "বেসরকারি", "এনজিও", "বিদেশে"];
+const districts = ["সব জেলা", ...Array.from(new Set(jobs.map((j) => j.district)))];
+
+export default function JobsList() {
+  const [q, setQ] = useState("");
+  const [type, setType] = useState("সব");
+  const [district, setDistrict] = useState("সব জেলা");
+
+  const list = jobs.filter(
+    (j) =>
+      (type === "সব" || j.type === type) &&
+      (district === "সব জেলা" || j.district === district) &&
+      (q.trim() === "" || (j.title + j.org).includes(q.trim()))
+  );
+
+  return (
+    <section className="wrap">
+      <div className="filters">
+        <label htmlFor="jq" style={{ position: "absolute", left: -9999 }}>পদের নাম</label>
+        <input id="jq" className="fi" style={{ flex: "2 1 240px" }} placeholder="পদ বা প্রতিষ্ঠানের নাম লিখুন" value={q} onChange={(e) => setQ(e.target.value)} />
+        <label htmlFor="jd" style={{ position: "absolute", left: -9999 }}>জেলা</label>
+        <select id="jd" className="fi" value={district} onChange={(e) => setDistrict(e.target.value)}>
+          {districts.map((d) => <option key={d}>{d}</option>)}
+        </select>
+      </div>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, margin: "20px 0" }}>
+        {types.map((t) => (
+          <button key={t} className={t === type ? "pill on" : "pill"} onClick={() => setType(t)}>{t}</button>
+        ))}
+      </div>
+
+      <p style={{ margin: "0 0 16px", color: "#6B5863" }}>{list.length.toLocaleString("bn-BD")}টি বিজ্ঞপ্তি পাওয়া গেছে</p>
+
+      {list.map((j, i) => (
+        <div key={j.id}>
+          <Link href="#" className="job">
+            <span className="lg">{j.title[0]}</span>
+            <span className="jm">
+              <span className="jt">{j.title}</span>
+              <span className="jo">{j.org} · {j.district}</span>
+            </span>
+            <span className="jr">
+              <span className="tg">{j.type}</span>
+              <span className="dl">শেষ: [তারিখ]</span>
+            </span>
+          </Link>
+          {i === 2 && <div style={{ margin: "20px 0" }}><AdSlot /></div>}
+        </div>
+      ))}
+
+      {list.length === 0 && (
+        <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>কোনো বিজ্ঞপ্তি পাওয়া যায়নি। অন্য ফিল্টার চেষ্টা করুন।</div>
+      )}
+    </section>
+  );
+}
