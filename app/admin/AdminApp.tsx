@@ -1,43 +1,42 @@
 "use client";
 import { useEffect, useState } from "react";
-import { css } from "../components/siteCss";
 import { sbUrl, sbKey } from "../lib/supabase";
 
-type Field = { k: string; l: string; t?: "date" | "area" | "select"; req?: boolean; opts?: string[] };
-const TABLES: Record<string, { label: string; fields: Field[] }> = {
+type Field = { k: string; l: string; t?: "date" | "area" | "select"; req?: boolean; opts?: string[]; hint?: string };
+const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = {
   jobs: {
-    label: "চাকরি",
+    label: "চাকরি", one: "চাকরি",
     fields: [
       { k: "title", l: "পদের নাম", req: true },
-      { k: "org", l: "প্রতিষ্ঠান", req: true },
+      { k: "org", l: "প্রতিষ্ঠানের নাম", req: true },
       { k: "type", l: "ধরন", t: "select", req: true, opts: ["সরকারি", "বেসরকারি", "এনজিও", "বিদেশে"] },
       { k: "district", l: "জেলা" },
-      { k: "salary", l: "বেতন" },
+      { k: "salary", l: "বেতন", hint: "যেমন: আলোচনা সাপেক্ষে" },
       { k: "deadline", l: "আবেদনের শেষ তারিখ", t: "date" },
-      { k: "description", l: "বিবরণ", t: "area" },
-      { k: "apply_url", l: "আবেদনের লিংক" },
+      { k: "description", l: "বিবরণ (যোগ্যতা, শর্ত, আবেদনের নিয়ম)", t: "area" },
+      { k: "apply_url", l: "আবেদনের লিংক", hint: "https:// দিয়ে শুরু" },
     ],
   },
   results: {
-    label: "রেজাল্ট",
+    label: "রেজাল্ট", one: "রেজাল্ট",
     fields: [
       { k: "title", l: "শিরোনাম", req: true },
       { k: "published_on", l: "প্রকাশের তারিখ", t: "date" },
       { k: "description", l: "বিবরণ", t: "area" },
-      { k: "link", l: "মূল লিংক" },
+      { k: "link", l: "মূল রেজাল্টের লিংক", hint: "https:// দিয়ে শুরু" },
     ],
   },
   news: {
-    label: "নিউজ",
+    label: "নিউজ", one: "নিউজ",
     fields: [
       { k: "title", l: "শিরোনাম", req: true },
       { k: "summary", l: "সংক্ষেপ", t: "area" },
       { k: "body", l: "পুরো লেখা", t: "area" },
-      { k: "source_url", l: "সূত্রের লিংক" },
+      { k: "source_url", l: "সূত্রের লিংক", hint: "https:// দিয়ে শুরু" },
     ],
   },
   articles: {
-    label: "আর্টিকেল",
+    label: "আর্টিকেল", one: "আর্টিকেল",
     fields: [
       { k: "title", l: "শিরোনাম", req: true },
       { k: "summary", l: "সংক্ষেপ", t: "area" },
@@ -46,7 +45,7 @@ const TABLES: Record<string, { label: string; fields: Field[] }> = {
   },
 };
 
-type R = { id: number; title: string; is_published: boolean; created_at: string };
+type R = { id: number; title: string; is_published: boolean; created_at: string; [k: string]: any };
 
 async function api(path: string, token: string, init: RequestInit = {}) {
   const r = await fetch(`${sbUrl}/rest/v1/${path}`, {
@@ -58,6 +57,55 @@ async function api(path: string, token: string, init: RequestInit = {}) {
   return t ? JSON.parse(t) : null;
 }
 
+const bn = (n: number) => n.toLocaleString("bn-BD");
+const fd = (d?: string | null) => {
+  if (!d) return "";
+  const x = new Date(d);
+  return isNaN(x.getTime()) ? "" : x.toLocaleDateString("bn-BD", { day: "numeric", month: "short", year: "numeric" });
+};
+
+const CSS = `
+*{box-sizing:border-box}
+body{margin:0}
+.ad{font-family:'Hind Siliguri',sans-serif;background:#F6F1F5;color:#2A1E27;min-height:100vh}
+.ad a{color:inherit;text-decoration:none}
+.top{background:#4A0029;color:#fff;position:sticky;top:0;z-index:10}
+.top .in{max-width:1000px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.dot{width:34px;height:34px;border-radius:10px;background:#B0006D;display:flex;align-items:center;justify-content:center;font-size:16px}
+.tb{display:flex;gap:8px}
+.tbtn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #7A2D5B;background:transparent;color:#fff;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center}
+.ctn{max-width:1000px;margin:0 auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.st{background:#fff;border:2px solid transparent;border-radius:16px;padding:16px;text-align:left;font:inherit;cursor:pointer;box-shadow:0 2px 10px rgba(61,10,42,.06)}
+.st.on{border-color:#B0006D}
+.st .n{font-size:30px;font-weight:700;color:#B0006D;line-height:1.1}
+.st .l{font-size:15px;font-weight:600}
+.st .s{font-size:12px;color:#6B5863}
+@media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.fg{grid-template-columns:1fr!important}}
+.bar{display:flex;gap:10px;margin:20px 0 14px}
+.inp{width:100%;min-height:46px;border:1px solid #E0CCD8;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:#2A1E27}
+textarea.inp{padding:12px;min-height:120px;resize:vertical}
+.inp:focus{outline:2px solid #B0006D;outline-offset:1px}
+.pb{min-height:46px;padding:0 20px;border-radius:12px;border:0;background:#B0006D;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.pb:disabled{opacity:.6}
+.gb{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #E0CCD8;background:#fff;color:#2A1E27;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(61,10,42,.06)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.full{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}
+.fld small{font-weight:400;color:#6B5863}
+.it{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 2px 10px rgba(61,10,42,.05)}
+.it .m{flex:1 1 240px;min-width:0}
+.it .t{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.it .d{font-size:13px;color:#6B5863;margin-top:2px}
+.bd{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;margin-right:8px}
+.bd.on{background:#E3F5E9;color:#1B7F3B}.bd.off{background:#F3EDF1;color:#6B5863}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#2A1E27;color:#fff;padding:12px 20px;border-radius:12px;z-index:50;font-size:15px;max-width:90vw}
+.toast.err{background:#B3261E}
+.login{max-width:420px;margin:0 auto;padding:60px 20px}
+`;
 const fontLink = "https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap";
 
 export default function AdminApp() {
@@ -66,31 +114,47 @@ export default function AdminApp() {
   const [pw, setPw] = useState("");
   const [tab, setTab] = useState("jobs");
   const [rows, setRows] = useState<R[]>([]);
+  const [counts, setCounts] = useState<Record<string, [number, number]>>({});
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
-  const [msg, setMsg] = useState("");
+  const [toast, setToast] = useState<{ m: string; err?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    try { setToken(localStorage.getItem("bnj_token") || ""); } catch {}
-  }, []);
+  function say(m: string, err = false) {
+    setToast({ m, err });
+    setTimeout(() => setToast(null), 2800);
+  }
+  useEffect(() => { try { setToken(localStorage.getItem("bnj_token") || ""); } catch {} }, []);
 
   function logout(m = "") {
-    setToken(""); setMsg(m);
+    setToken("");
     try { localStorage.removeItem("bnj_token"); } catch {}
+    if (m) say(m, true);
   }
 
+  async function loadCounts() {
+    const out: Record<string, [number, number]> = {};
+    for (const t of Object.keys(TABLES)) {
+      try {
+        const d: { is_published: boolean }[] = await api(`${t}?select=is_published`, token);
+        out[t] = [d.length, d.filter((x) => x.is_published).length];
+      } catch { out[t] = [0, 0]; }
+    }
+    setCounts(out);
+  }
   async function load() {
     if (!token) return;
     try {
-      setRows(await api(`${tab}?select=id,title,is_published,created_at&order=created_at.desc`, token));
-    } catch {
-      logout("আবার লগইন করুন।");
-    }
+      setRows(await api(`${tab}?select=*&order=created_at.desc`, token));
+    } catch { logout("আবার লগইন করুন।"); }
   }
-  useEffect(() => { setForm({}); load(); }, [token, tab]);
+  useEffect(() => { if (token) loadCounts(); }, [token]);
+  useEffect(() => { setOpen(false); setEditId(null); setForm({}); setQ(""); load(); }, [token, tab]);
 
   async function login() {
-    setBusy(true); setMsg("");
+    setBusy(true);
     try {
       const r = await fetch(`${sbUrl}/auth/v1/token?grant_type=password`, {
         method: "POST",
@@ -101,106 +165,149 @@ export default function AdminApp() {
       if (!r.ok || !d.access_token) throw new Error();
       try { localStorage.setItem("bnj_token", d.access_token); } catch {}
       setToken(d.access_token); setPw("");
-    } catch { setMsg("ইমেইল বা পাসওয়ার্ড ভুল।"); }
+    } catch { say("ইমেইল বা পাসওয়ার্ড ভুল।", true); }
     setBusy(false);
+  }
+
+  function startNew() { setEditId(null); setForm({}); setOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  function startEdit(r: R) {
+    const f: Record<string, string> = {};
+    for (const x of TABLES[tab].fields) f[x.k] = r[x.k] ?? "";
+    setForm(f); setEditId(r.id); setOpen(true); window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function save() {
     const cfg = TABLES[tab];
-    for (const f of cfg.fields) if (f.req && !(form[f.k] || "").trim()) { setMsg(`"${f.l}" লিখুন।`); return; }
+    for (const f of cfg.fields) if (f.req && !(form[f.k] || "").trim()) { say(`"${f.l}" লিখুন।`, true); return; }
     const body: Record<string, string | null> = {};
     for (const f of cfg.fields) body[f.k] = (form[f.k] || "").trim() || null;
-    setBusy(true); setMsg("");
+    setBusy(true);
     try {
-      await api(tab, token, { method: "POST", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
-      setForm({}); setMsg("যোগ হয়েছে।"); await load();
-    } catch { setMsg("যোগ করা যায়নি। আবার চেষ্টা করুন।"); }
+      if (editId) await api(`${tab}?id=eq.${editId}`, token, { method: "PATCH", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
+      else await api(tab, token, { method: "POST", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
+      say(editId ? "সংরক্ষণ হয়েছে।" : "যোগ হয়েছে।");
+      setOpen(false); setEditId(null); setForm({});
+      await load(); loadCounts();
+    } catch { say("সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।", true); }
     setBusy(false);
   }
-
   async function toggle(r: R) {
     try {
       await api(`${tab}?id=eq.${r.id}`, token, { method: "PATCH", body: JSON.stringify({ is_published: !r.is_published }), headers: { Prefer: "return=minimal" } });
-      await load();
-    } catch { setMsg("বদলানো যায়নি।"); }
+      say(r.is_published ? "লুকানো হয়েছে।" : "প্রকাশ হয়েছে।"); await load(); loadCounts();
+    } catch { say("বদলানো যায়নি।", true); }
   }
   async function del(r: R) {
-    if (!window.confirm(`"${r.title}" মুছে ফেলবেন?`)) return;
-    try { await api(`${tab}?id=eq.${r.id}`, token, { method: "DELETE" }); await load(); } catch { setMsg("মুছা যায়নি।"); }
+    if (!window.confirm(`"${r.title}" মুছে ফেলবেন? এটা ফেরানো যাবে না।`)) return;
+    try { await api(`${tab}?id=eq.${r.id}`, token, { method: "DELETE" }); say("মুছে ফেলা হয়েছে।"); await load(); loadCounts(); } catch { say("মুছা যায়নি।", true); }
   }
 
   const cfg = TABLES[tab];
-  const wrapStyle = { fontFamily: "'Hind Siliguri',sans-serif", background: "#FBF7FA", minHeight: "100vh", color: "#2A1E27", padding: "24px 0 60px" } as const;
-  const btn = { border: 0, cursor: "pointer", font: "inherit", fontWeight: 700 } as const;
+  const shown = rows.filter((r) => !q.trim() || JSON.stringify(r).includes(q.trim()));
+  const meta = (r: R) =>
+    tab === "jobs"
+      ? [r.org, r.district, r.type, r.deadline ? `শেষ: ${fd(r.deadline)}` : ""].filter(Boolean).join(" · ")
+      : fd(r.published_on ?? r.created_at);
+
+  const head = (
+    <>
+      <link href={fontLink} rel="stylesheet" />
+      <style>{CSS}</style>
+    </>
+  );
 
   if (!token) {
     return (
-      <div style={wrapStyle}>
-        <link href={fontLink} rel="stylesheet" />
-        <style>{css}</style>
-        <div className="wrap" style={{ maxWidth: 440 }}>
-          <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <h1 style={{ margin: 0, fontSize: 26 }}>অ্যাডমিন লগইন</h1>
-            <input className="fi" type="email" placeholder="ইমেইল" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <input className="fi" type="password" placeholder="পাসওয়ার্ড" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} />
-            <button className="btnp" style={btn} disabled={busy} onClick={login}>{busy ? "অপেক্ষা করুন..." : "লগইন"}</button>
-            {msg && <p style={{ margin: 0, color: "#B3261E" }}>{msg}</p>}
+      <div className="ad">
+        {head}
+        <div className="login">
+          <div className="card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div className="brand" style={{ color: "#B0006D" }}><span className="dot" style={{ color: "#fff" }}>B</span>BD Nursing Jobs</div>
+            <h1 style={{ margin: "6px 0 0", fontSize: 24 }}>অ্যাডমিন লগইন</h1>
+            <input className="inp" type="email" placeholder="ইমেইল" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input className="inp" type="password" placeholder="পাসওয়ার্ড" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} />
+            <button className="pb" disabled={busy} onClick={login}>{busy ? "অপেক্ষা করুন..." : "লগইন"}</button>
           </div>
         </div>
+        {toast && <div className={toast.err ? "toast err" : "toast"}>{toast.m}</div>}
       </div>
     );
   }
 
   return (
-    <div style={wrapStyle}>
-      <link href={fontLink} rel="stylesheet" />
-      <style>{css}</style>
-      <div className="wrap">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <h1 style={{ margin: 0, fontSize: 26 }}>অ্যাডমিন প্যানেল</h1>
-          <button className="pill" onClick={() => logout()}>লগআউট</button>
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 20 }}>
-          {Object.entries(TABLES).map(([k, v]) => (
-            <button key={k} className={k === tab ? "pill on" : "pill"} onClick={() => { setTab(k); setMsg(""); }}>{v.label}</button>
-          ))}
-        </div>
-
-        <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
-          <h2 style={{ margin: 0, fontSize: 21 }}>নতুন {cfg.label} যোগ করুন</h2>
-          {cfg.fields.map((f) => (
-            <label key={f.k} style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 15 }}>
-              <span>{f.l}{f.req ? " *" : ""}</span>
-              {f.t === "area" ? (
-                <textarea className="fi" style={{ minHeight: 110, padding: 12 }} value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })} />
-              ) : f.t === "select" ? (
-                <select className="fi" value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })}>
-                  <option value="">বেছে নিন</option>
-                  {f.opts!.map((o) => <option key={o}>{o}</option>)}
-                </select>
-              ) : (
-                <input className="fi" type={f.t === "date" ? "date" : "text"} value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })} />
-              )}
-            </label>
-          ))}
-          <button className="btnp" style={btn} disabled={busy} onClick={save}>{busy ? "অপেক্ষা করুন..." : "যোগ করুন"}</button>
-          {msg && <p style={{ margin: 0, color: msg === "যোগ হয়েছে।" ? "#1B7F3B" : "#B3261E" }}>{msg}</p>}
-        </div>
-
-        <div className="panel">
-          <h2 style={{ margin: "0 0 8px", fontSize: 21 }}>সব {cfg.label} ({rows.length.toLocaleString("bn-BD")})</h2>
-          {rows.map((r) => (
-            <div key={r.id} className="rw" style={{ alignItems: "center", flexWrap: "wrap" }}>
-              <span style={{ flex: "1 1 220px", minWidth: 0 }}>{r.title}{!r.is_published && <span className="soon" style={{ marginLeft: 8 }}>লুকানো</span>}</span>
-              <span style={{ display: "flex", gap: 8 }}>
-                <button className="pill" onClick={() => toggle(r)}>{r.is_published ? "লুকান" : "প্রকাশ করুন"}</button>
-                <button className="pill" style={{ color: "#B3261E" }} onClick={() => del(r)}>মুছুন</button>
-              </span>
-            </div>
-          ))}
-          {rows.length === 0 && <p style={{ margin: 0, color: "#6B5863" }}>এখনো কিছু নেই।</p>}
+    <div className="ad">
+      {head}
+      <div className="top">
+        <div className="in">
+          <div className="brand"><span className="dot">B</span>অ্যাডমিন প্যানেল</div>
+          <div className="tb">
+            <a className="tbtn" href="/" target="_blank" rel="noopener noreferrer">সাইট দেখুন</a>
+            <button className="tbtn" onClick={() => logout()}>লগআউট</button>
+          </div>
         </div>
       </div>
+
+      <div className="ctn">
+        <div className="stats">
+          {Object.entries(TABLES).map(([k, v]) => (
+            <button key={k} className={k === tab ? "st on" : "st"} onClick={() => setTab(k)}>
+              <div className="n">{bn(counts[k]?.[0] ?? 0)}</div>
+              <div className="l">{v.label}</div>
+              <div className="s">প্রকাশিত {bn(counts[k]?.[1] ?? 0)}</div>
+            </button>
+          ))}
+        </div>
+
+        <div className="bar">
+          <input className="inp" placeholder={`${cfg.label} খুঁজুন...`} value={q} onChange={(e) => setQ(e.target.value)} />
+          <button className="pb" onClick={startNew}>+ নতুন</button>
+        </div>
+
+        {open && (
+          <div className="card" style={{ marginBottom: 20 }}>
+            <h2 style={{ margin: 0, fontSize: 20 }}>{editId ? `${cfg.one} সম্পাদনা` : `নতুন ${cfg.one} যোগ করুন`}</h2>
+            <div className="fg">
+              {cfg.fields.map((f) => (
+                <label key={f.k} className={f.t === "area" ? "fld full" : "fld"}>
+                  <span>{f.l}{f.req ? " *" : ""}</span>
+                  {f.t === "area" ? (
+                    <textarea className="inp" value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })} />
+                  ) : f.t === "select" ? (
+                    <select className="inp" value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })}>
+                      <option value="">বেছে নিন</option>
+                      {f.opts!.map((o) => <option key={o}>{o}</option>)}
+                    </select>
+                  ) : (
+                    <input className="inp" type={f.t === "date" ? "date" : "text"} value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })} />
+                  )}
+                  {f.hint && <small>{f.hint}</small>}
+                </label>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button className="pb" disabled={busy} onClick={save}>{busy ? "অপেক্ষা করুন..." : "সংরক্ষণ করুন"}</button>
+              <button className="gb" onClick={() => { setOpen(false); setEditId(null); setForm({}); }}>বাতিল</button>
+            </div>
+          </div>
+        )}
+
+        {shown.map((r) => (
+          <div key={r.id} className="it">
+            <div className="m">
+              <div className="t">{r.title}</div>
+              <div className="d"><span className={r.is_published ? "bd on" : "bd off"}>{r.is_published ? "প্রকাশিত" : "লুকানো"}</span>{meta(r)}</div>
+            </div>
+            <div className="acts">
+              <button className="gb" onClick={() => startEdit(r)}>সম্পাদনা</button>
+              <a className="gb" href={`/${tab}/${r.id}`} target="_blank" rel="noopener noreferrer">দেখুন</a>
+              <button className="gb" onClick={() => toggle(r)}>{r.is_published ? "লুকান" : "প্রকাশ"}</button>
+              <button className="gb" style={{ color: "#B3261E" }} onClick={() => del(r)}>মুছুন</button>
+            </div>
+          </div>
+        ))}
+        {shown.length === 0 && <div className="card" style={{ textAlign: "center", color: "#6B5863" }}>{rows.length === 0 ? `এখনো কোনো ${cfg.one} নেই। "+ নতুন" চাপুন।` : "কিছু পাওয়া যায়নি।"}</div>}
+      </div>
+      {toast && <div className={toast.err ? "toast err" : "toast"}>{toast.m}</div>}
     </div>
   );
 }
