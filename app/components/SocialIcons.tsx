@@ -2,14 +2,14 @@ import Ico from "./xicons";
 import { social } from "../social";
 import { waLink } from "../site";
 
-// সব আইকন একই রঙের ও সাদামাটা।
+// সব আইকন একই রঙের ও সাদামাটা। লিংক ফাঁকা থাকলে আইকন দেখানো হয় না।
 export default function SocialIcons({ big = false }: { big?: boolean }) {
   const items = [
     { n: "fb", href: social.facebook, l: "Facebook" },
     { n: "yt", href: social.youtube, l: "YouTube" },
     { n: "tg", href: social.telegram, l: "Telegram" },
     { n: "wa", href: waLink("আসসালামু আলাইকুম"), l: "WhatsApp" },
-  ];
+  ].filter((i) => i.href);
   return (
     <span className="xsoc">
       {items.map((i) => (

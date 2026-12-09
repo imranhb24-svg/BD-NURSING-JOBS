@@ -1,9 +1,10 @@
-// সাইটের সাধারণ তথ্য। নিচের মানগুলো নিজের তথ্য দিয়ে বদলে নিন।
+// সাইটের সাধারণ তথ্য।
 export const site = {
   name: "BD Nursing Jobs",
-  whatsapp: "8801XXXXXXXXX", // দেশের কোডসহ নম্বর, + ছাড়া। যেমন 8801712345678
-  email: "your@email.com",
-  messenger: "https://m.me/your-page-name",
+  website: "https://www.bdnursingjobs.com",
+  whatsapp: "8801518642677", // দেশের কোডসহ নম্বর, + ছাড়া
+  email: "BDnursingJobs@gmail.com",
+  messenger: "https://m.me/bdnursingjobs",
 };
 
 export function waLink(msg: string) {

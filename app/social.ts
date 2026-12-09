@@ -1,6 +1,6 @@
-// সোশ্যাল মিডিয়ার লিংক। নিজের পেজের ঠিকানা বসান।
+// সোশ্যাল মিডিয়ার লিংক। ফাঁকা ("") রাখলে ওই আইকন সাইটে দেখানো হবে না।
 export const social = {
-  facebook: "https://facebook.com/your-page",
-  telegram: "https://t.me/your-channel",
-  youtube: "https://youtube.com/@your-channel",
+  facebook: "https://www.facebook.com/bdnursingjobs",
+  telegram: "",
+  youtube: "",
 };
