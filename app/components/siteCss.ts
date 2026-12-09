@@ -15,12 +15,12 @@ a{color:inherit;text-decoration:none}
 .burger{display:none;width:52px;height:52px;border:1px solid #EBDDE6;border-radius:12px;background:#fff;align-items:center;justify-content:center;cursor:pointer}
 .mnav{display:none;position:absolute;left:0;right:0;top:84px;background:#fff;border-bottom:1px solid #EBDDE6;padding:8px 24px 16px;z-index:20;box-shadow:0 12px 24px rgba(61,10,42,.1)}
 .mnav a{padding:14px 0;border-bottom:1px solid #F1E6ED;font-size:18px;font-weight:500}
-.mnav a:last-child{border-bottom:0;color:#B0006D;font-weight:700}
+.mnav a:last-child{border-bottom:0}.mnav a.cta{color:#B0006D;font-weight:700}
 @media (max-width:800px){.nav{display:none}.burger{display:flex}.mnav.open{display:flex;flex-direction:column}.h1{font-size:32px!important}.srch{flex-direction:column}.two{grid-template-columns:1fr!important}.jr{display:none!important}}
 .ad{min-height:90px;border:1.5px dashed #D9B8CB;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;color:#6B5863;font-size:14px;text-align:center;padding:8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
 .tile{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(61,10,42,.12);transition:transform .2s}
-.tile:hover{transform:translateY(-4px)}
+@media (hover:hover){.tile:hover{transform:translateY(-4px)}}
 .ico{width:52px;height:52px;border-radius:14px;background:#FBE4F1;color:#B0006D;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
 .tt{font-size:19px;font-weight:700}
 .td{font-size:14px;color:#6B5863}

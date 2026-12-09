@@ -4,11 +4,11 @@ import { useState } from "react";
 
 export const links = [
   { href: "/jobs", label: "চাকরি" },
-  { href: "/results", label: "রেজাল্ট" },
-  { href: "/mcq", label: "MCQ" },
+  { href: "/cv-service", label: "CV তৈরি" },
   { href: "/news", label: "নিউজ" },
+  { href: "/results", label: "রেজাল্ট" },
+  { href: "/mcq", label: "ফ্রি MCQ পরীক্ষা" },
   { href: "/articles", label: "আর্টিকেল" },
-  { href: "/cv-service", label: "CV সার্ভিস" },
 ];
 
 export default function SiteHeader() {
@@ -25,8 +25,8 @@ export default function SiteHeader() {
           <span>BDNURSINGJOBS</span>
         </Link>
         <nav className="nav">
-          {links.map((l, i) => (
-            <Link key={l.href} href={l.href} className={i === links.length - 1 ? "navcta" : ""}>
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className={l.href === "/cv-service" ? "navcta" : ""}>
               {l.label}
             </Link>
           ))}
@@ -39,7 +39,7 @@ export default function SiteHeader() {
       </div>
       <nav className={open ? "mnav open" : "mnav"} onClick={() => setOpen(false)}>
         {links.map((l) => (
-          <Link key={l.href} href={l.href}>{l.label}</Link>
+          <Link key={l.href} href={l.href} className={l.href === "/cv-service" ? "cta" : ""}>{l.label}</Link>
         ))}
       </nav>
     </header>

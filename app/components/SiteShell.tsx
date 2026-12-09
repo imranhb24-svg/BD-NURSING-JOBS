@@ -24,7 +24,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="fl">
             <div className="fh">লিংক</div>
-            <Link href="/jobs">চাকরি</Link><Link href="/results">রেজাল্ট</Link><Link href="/mcq">MCQ</Link><Link href="/cv-service">CV সার্ভিস</Link>
+            <Link href="/jobs">চাকরি</Link><Link href="/cv-service">CV তৈরি</Link><Link href="/news">নিউজ</Link><Link href="/results">রেজাল্ট</Link><Link href="/mcq">ফ্রি MCQ পরীক্ষা</Link><Link href="/articles">আর্টিকেল</Link>
           </div>
           <div className="fl">
             <div className="fh">তথ্য</div>

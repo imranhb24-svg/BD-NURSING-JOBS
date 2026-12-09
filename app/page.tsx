@@ -11,10 +11,10 @@ export const metadata: Metadata = {
 
 const tiles = [
   { icon: "job", href: "/jobs", t: "চাকরি", d: "সরকারি ও বেসরকারি" },
-  { icon: "res", href: "/results", t: "রেজাল্ট", d: "ফলাফল দেখুন" },
-  { icon: "mcq", href: "/mcq", t: "MCQ", d: "পরীক্ষার প্রস্তুতি" },
-  { icon: "cv", href: "/cv-service", t: "CV সার্ভিস", d: "CV, কভার লেটার" },
+  { icon: "cv", href: "/cv-service", t: "CV তৈরি", d: "CV, কভার লেটার, আবেদন" },
   { icon: "news", href: "/news", t: "নিউজ", d: "নার্সিং ও স্বাস্থ্য" },
+  { icon: "res", href: "/results", t: "রেজাল্ট", d: "ফলাফল দেখুন" },
+  { icon: "mcq", href: "/mcq", t: "ফ্রি MCQ পরীক্ষা", d: "বিনামূল্যে প্রস্তুতি" },
   { icon: "art", href: "/articles", t: "আর্টিকেল", d: "শিক্ষা ও পেশাগত তথ্য" },
 ];
 
@@ -62,12 +62,12 @@ export default function HomePage() {
       <section className="wrap" style={{ paddingTop: 40 }}>
         <div className="two" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
           <div className="panel">
-            <div className="sh"><h2>রেজাল্ট</h2><Link href="/results">সব →</Link></div>
-            {[1, 2, 3, 4].map((n) => <Link key={n} href="/results" className="rw"><span>[পরীক্ষার নাম] ফলাফল</span><span className="mu">[তারিখ]</span></Link>)}
-          </div>
-          <div className="panel">
             <div className="sh"><h2>নিউজ</h2><Link href="/news">সব →</Link></div>
             {[1, 2, 3, 4].map((n) => <Link key={n} href="/news" className="rw"><span>[নার্সিং বা স্বাস্থ্য বিষয়ক শিরোনাম]</span><span className="mu">[তারিখ]</span></Link>)}
+          </div>
+          <div className="panel">
+            <div className="sh"><h2>রেজাল্ট</h2><Link href="/results">সব →</Link></div>
+            {[1, 2, 3, 4].map((n) => <Link key={n} href="/results" className="rw"><span>[পরীক্ষার নাম] ফলাফল</span><span className="mu">[তারিখ]</span></Link>)}
           </div>
         </div>
       </section>
