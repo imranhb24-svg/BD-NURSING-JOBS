@@ -13,7 +13,7 @@ export const nav: Item[] = [
   { href: "/news", label: "নিউজ" },
   { href: "/results", label: "রেজাল্ট" },
   { href: "/mcq", label: "MCQ পরীক্ষা" },
-  { href: "/articles", label: "আরও", sub: [["আর্টিকেল", "/articles"], ["যোগাযোগ", "/contact"], ["আমাদের সম্পর্কে", "/about"]] },
+  { href: "/articles", label: "আরও", sub: [["অনলাইন কোর্স", "/courses"], ["আর্টিকেল", "/articles"], ["যোগাযোগ", "/contact"], ["আমাদের সম্পর্কে", "/about"]] },
 ];
 
 export default function SiteHeader() {

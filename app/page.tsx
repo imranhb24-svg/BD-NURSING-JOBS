@@ -23,7 +23,7 @@ const tiles = [
   { icon: "news", href: "/news", t: "নিউজ", d: "নতুন খবর ও আপডেট" },
   { icon: "res", href: "/results", t: "রেজাল্ট", d: "পরীক্ষার ফলাফল দেখুন" },
   { icon: "mcq", href: "/mcq", t: "MCQ পরীক্ষা", d: "অনলাইন প্রস্তুতি নিন" },
-  { icon: "art", href: "/articles", t: "আর্টিকেল", d: "শিক্ষা ও পেশাগত তথ্য" },
+  { icon: "course", href: "/courses", t: "অনলাইন কোর্স", d: "দক্ষতা বাড়ান" },
 ];
 
 const services = [
