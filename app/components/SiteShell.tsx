@@ -1,37 +1,59 @@
 import Link from "next/link";
 import SiteHeader from "./SiteHeader";
+import AdSlot from "./AdSlot";
+import Announcement from "./Announcement";
+import SocialIcons from "./SocialIcons";
+import Ico from "./xicons";
 import { css } from "./siteCss";
+import { LOGO_WHITE, LOGO_W, LOGO_H, FAVICON } from "./logoData";
+import { site, waLink } from "../site";
 
-export function AdSlot() {
-  return <div className="ad">বিজ্ঞাপন · Google AdSense স্থান (৭২৮×৯০ / রেসপন্সিভ)</div>;
-}
+export { AdSlot };
 
-export default function SiteShell({ children }: { children: React.ReactNode }) {
+export default function SiteShell({ children, ad = true }: { children: React.ReactNode; ad?: boolean }) {
   return (
     <div className="site">
+      <link rel="icon" href={FAVICON} />
       <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
       <style>{css}</style>
-      <SiteHeader />
-      <div className="wrap" style={{ padding: "16px 24px" }}>
-        <AdSlot />
+      <div className="xtop">
+        <div className="wrap xtopin">
+          <Announcement />
+          <SocialIcons />
+        </div>
       </div>
+      <SiteHeader />
+      {ad && (
+        <div className="wrap" style={{ padding: "16px 24px" }}>
+          <AdSlot />
+        </div>
+      )}
       {children}
-      <footer style={{ background: "#7A0049", color: "#fff", padding: "56px 0 32px", marginTop: 72 }}>
-        <div className="wrap" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 36 }}>
+      <footer className="xfoot">
+        <div className="wrap xfgrid">
           <div>
-            <div className="fh">BD Nursing Jobs</div>
-            <p style={{ margin: 0, color: "#F3D9E8", lineHeight: 1.7 }}>বাংলাদেশের নার্সিং ও হেলথকেয়ার পেশাজীবীদের জন্য তথ্যভিত্তিক প্ল্যাটফর্ম।</p>
+            <img src={LOGO_WHITE} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" style={{ height: 44, width: "auto", maxWidth: "100%" }} />
+            <p style={{ margin: "14px 0 0", color: "#F3D9E8", lineHeight: 1.7 }}>বাংলাদেশের নার্সদের জন্য একটি নির্ভরযোগ্য চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম।</p>
           </div>
           <div className="fl">
-            <div className="fh">লিংক</div>
-            <Link href="/jobs">চাকরি</Link><Link href="/cv-service">CV তৈরি</Link><Link href="/news">নিউজ</Link><Link href="/results">রেজাল্ট</Link><Link href="/mcq">ফ্রি MCQ পরীক্ষা</Link><Link href="/articles">আর্টিকেল</Link>
+            <div className="fh">দ্রুত লিংক</div>
+            <Link href="/">হোম</Link><Link href="/jobs">চাকরি</Link><Link href="/cv-service">CV তৈরি</Link><Link href="/news">নিউজ</Link>
           </div>
           <div className="fl">
-            <div className="fh">তথ্য</div>
-            <Link href="/about">আমাদের সম্পর্কে</Link><Link href="/contact">যোগাযোগ</Link><Link href="/privacy">প্রাইভেসি পলিসি</Link><Link href="/terms">শর্তাবলী</Link><Link href="/disclaimer">ডিসক্লেইমার</Link>
+            <div className="fh">গুরুত্বপূর্ণ লিংক</div>
+            <Link href="/results">রেজাল্ট</Link><Link href="/mcq">MCQ পরীক্ষা</Link><Link href="/articles">আর্টিকেল</Link><Link href="/contact">যোগাযোগ</Link>
+          </div>
+          <div className="fl">
+            <div className="fh">যোগাযোগ</div>
+            <span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="mail" size={18} />{site.email}</span>
+            <a href={waLink("আসসালামু আলাইকুম")} target="_blank" rel="noopener noreferrer" style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="wa" size={18} />WhatsApp-এ মেসেজ দিন</a>
+            <SocialIcons size={18} />
           </div>
         </div>
-        <p className="wrap" style={{ margin: "40px auto 0", color: "#E9BDD6", fontSize: 14 }}>© BD Nursing Jobs</p>
+        <div className="wrap xfbot">
+          <span>© {new Date().getFullYear()} BD Nursing Jobs. সর্বস্বত্ব সংরক্ষিত</span>
+          <span className="xfl"><Link href="/privacy">প্রাইভেসি পলিসি</Link><Link href="/terms">শর্তাবলী</Link><Link href="/disclaimer">ডিসক্লেইমার</Link><Link href="/about">আমাদের সম্পর্কে</Link></span>
+        </div>
       </footer>
     </div>
   );

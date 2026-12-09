@@ -1,45 +1,47 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
+import Ico from "./xicons";
+import { LOGO, LOGO_W, LOGO_H } from "./logoData";
 
 export const links = [
+  { href: "/", label: "হোম" },
   { href: "/jobs", label: "চাকরি" },
   { href: "/cv-service", label: "CV তৈরি" },
   { href: "/news", label: "নিউজ" },
   { href: "/results", label: "রেজাল্ট" },
-  { href: "/mcq", label: "ফ্রি MCQ পরীক্ষা" },
+  { href: "/mcq", label: "MCQ পরীক্ষা" },
   { href: "/articles", label: "আর্টিকেল" },
 ];
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const path = usePathname() || "/";
+  const on = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
   return (
-    <header className="hdr">
-      <div className="wrap hbar">
-        <Link href="/" className="logo" aria-label="BDNursingJobs হোম">
-          <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
-            <circle cx="23" cy="23" r="20" fill="none" stroke="#B0006D" strokeWidth="4" />
-            <circle cx="23" cy="13" r="5" fill="#B0006D" />
-            <path d="M13 33c0-6 4-10 10-10s10 4 10 10z" fill="#B0006D" />
-          </svg>
-          <span>BDNURSINGJOBS</span>
+    <header className="xhdr">
+      <div className="wrap xbar">
+        <Link href="/" className="xlogo" aria-label="BDNursingJobs হোম">
+          <img src={LOGO} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" />
         </Link>
-        <nav className="nav">
+        <nav className="xnav">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className={l.href === "/cv-service" ? "navcta" : ""}>
-              {l.label}
-            </Link>
+            <Link key={l.href} href={l.href} className={on(l.href) ? "on" : ""}>{l.label}</Link>
           ))}
         </nav>
-        <button className="burger" aria-label="মেনু" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-            <path d={open ? "M5 5l16 16M21 5L5 21" : "M3 6h20M3 13h20M3 20h20"} stroke="#B0006D" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
-        </button>
+        <div style={{ display: "flex", gap: 8 }}>
+          <Link href="/jobs" className="xsrch" aria-label="চাকরি খুঁজুন"><Ico name="search" size={20} /></Link>
+          <button className="xburger" aria-label="মেনু" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true">
+              <path d={open ? "M5 5l16 16M21 5L5 21" : "M3 6h20M3 13h20M3 20h20"} stroke="#B0006D" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
       </div>
-      <nav className={open ? "mnav open" : "mnav"} onClick={() => setOpen(false)}>
+      <nav className={open ? "xmnav open" : "xmnav"} onClick={() => setOpen(false)}>
         {links.map((l) => (
-          <Link key={l.href} href={l.href} className={l.href === "/cv-service" ? "cta" : ""}>{l.label}</Link>
+          <Link key={l.href} href={l.href} className={on(l.href) ? "on" : ""}>{l.label}</Link>
         ))}
       </nav>
     </header>

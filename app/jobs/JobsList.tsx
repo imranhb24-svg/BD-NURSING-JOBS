@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { AdSlot } from "../components/SiteShell";
+import AdSlot from "../components/AdSlot";
 import type { Job } from "./data";
 
 const types = ["সব", "সরকারি", "বেসরকারি", "এনজিও", "বিদেশে"];
@@ -12,8 +12,8 @@ function fmt(d: string | null) {
   return isNaN(x.getTime()) ? "—" : x.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
 }
 
-export default function JobsList({ jobs }: { jobs: Job[] }) {
-  const [q, setQ] = useState("");
+export default function JobsList({ jobs, initialQ = "" }: { jobs: Job[]; initialQ?: string }) {
+  const [q, setQ] = useState(initialQ);
   const [type, setType] = useState("সব");
   const [district, setDistrict] = useState("সব জেলা");
   const districts = ["সব জেলা", ...Array.from(new Set(jobs.map((j) => j.district).filter(Boolean) as string[]))];

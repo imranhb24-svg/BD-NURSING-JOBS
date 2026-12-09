@@ -28,6 +28,21 @@ export async function sbGet<T>(table: string, query = ""): Promise<T[]> {
   }
 }
 
+// কতগুলো প্রকাশিত আইটেম আছে তার সংখ্যা
+export async function sbCount(table: string): Promise<number> {
+  if (!sbUrl || !sbKey) return 0;
+  try {
+    const r = await fetch(`${sbUrl}/rest/v1/${table}?select=id`, {
+      headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+      cache: "no-store",
+    });
+    if (!r.ok) return 0;
+    return ((await r.json()) as unknown[]).length;
+  } catch {
+    return 0;
+  }
+}
+
 export function fmtDate(d?: string | null) {
   if (!d) return "—";
   const x = new Date(d);
