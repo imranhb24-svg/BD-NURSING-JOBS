@@ -17,11 +17,9 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
   const phone = g.phone || (/^\d+$/.test(g.whatsapp) ? `+${g.whatsapp}` : "");
   const arrow = <Ico name="arrow" size={14} />;
   return (
-    <div className="site" lang="bn">
+    <div className="site">
       <link rel="icon" href={FAVICON} />
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+      <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
       <style>{css}</style>
       <div className="xtop">
         <div className="wrap xtopin">
@@ -53,11 +51,11 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
             <div className="fh">গুরুত্বপূর্ণ লিংক</div>
             <Link href="/results">{arrow}রেজাল্ট</Link><Link href="/mcq">{arrow}MCQ পরীক্ষা</Link><Link href="/articles">{arrow}ক্যারিয়ার গাইড</Link><Link href="/contact">{arrow}যোগাযোগ</Link>
           </div>
-          <div className="fl xcol">
+          <div className="fl">
             <div className="fh">যোগাযোগ</div>
-            {phone && <a className="xci" href={`tel:${phone.replace(/[^+\d]/g, "")}`}><Ico name="phone" size={18} /><span>{phone}</span></a>}
-            {g.email && <a className="xci" href={`mailto:${g.email}`}><Ico name="mail" size={18} /><span>{g.email}</span></a>}
-            {g.address && <span className="xci"><Ico name="pin" size={18} /><span>{g.address}</span></span>}
+            <span><Ico name="mail" size={18} />{g.email}</span>
+            {g.address && <span><Ico name="pin" size={18} />{g.address}</span>}
+            {phone && <span><Ico name="phone" size={18} />{phone}</span>}
             <SocialIcons big {...so} />
           </div>
         </div>
