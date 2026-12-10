@@ -61,7 +61,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
         </div>
         <div className="wrap xfbot">
           <span className="xfl"><span>© {new Date().getFullYear()} {st.footer.copyright}</span><Link href="/privacy">গোপনীয়তা নীতি</Link><Link href="/terms">ব্যবহারের শর্তাবলী</Link><Link href="/about">আমাদের সম্পর্কে</Link><Link href="/disclaimer">ডিসক্লেইমার</Link></span>
-          <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>Made with <span style={{ color: "#FF3B6B", display: "inline-flex" }}><Ico name="heart" size={16} fill /></span> for Nurses of Bangladesh</span>
+          <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>Designed By BDNURSINGJOBS</span>
         </div>
       </footer>
     </div>
