@@ -19,9 +19,9 @@ a{color:inherit;text-decoration:none}
 @media (max-width:520px){.xtr .xsoc{display:none}.xann{font-size:13px}}
 .xhdr{position:sticky;top:0;z-index:50;background:#fff;box-shadow:0 2px 14px rgba(61,10,42,.09)}
 .xbar{display:flex;align-items:center;justify-content:space-between;height:76px;gap:12px}
-.xlogo{display:flex;flex-direction:column;gap:3px;flex:0 0 auto}
+.xlogo{display:flex;flex-direction:column;gap:0;flex:0 0 auto}
 .xlogo img{height:clamp(30px,9vw,44px);width:auto;display:block}
-.xlogo small {display: block;text-align: center;width: 100%;margin-top: 3px;}
+.xlogo small{display:block;text-align:center;width:100%;font-size:11px;color:#6B5863;letter-spacing:.2px;white-space:nowrap;margin-top:-3px}
 @media (max-width:520px){.xlogo small{font-size:9.5px}}
 @media (max-width:399px){.xlogo small{display:none}}
 .xnav{display:flex;align-items:center;gap:2px;font-size:16px;font-weight:500}
