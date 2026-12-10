@@ -41,7 +41,7 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
           {job.description && <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 17, marginTop: 20 }}>{job.description}</p>}
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 20 }}>
             {job.apply_url && <a className="btnp" href={job.apply_url} target="_blank" rel="noopener noreferrer">আবেদন করুন</a>}
-            <a className="btno" href={waLink(`আমি এই চাকরিতে আবেদন সেবা চাই: ${job.title} (${job.org})`)} target="_blank" rel="noopener noreferrer">আমাদের মাধ্যমে আবেদন করুন</a>
+            <a className="btno" href={waLink(`আমি এই চাকরিতে আবেদন করতে চাই: ${job.title} (${job.org})`)} target="_blank" rel="noopener noreferrer">আমাদের মাধ্যমে আবেদন করুন</a>
           </div>
         </div>
         <div style={{ margin: "20px 0" }}><AdSlot /></div>
