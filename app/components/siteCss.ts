@@ -54,11 +54,11 @@ a{color:inherit;text-decoration:none}
 .xhero{padding:16px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);column-gap:6px;align-items:start}
 .xhgrid,.xhgrid>div:first-child{display:contents}
 .xhgrid>div:last-child{display:none}
-.xpill{grid-column:1;justify-self:start;font-size:12.5px;padding:5px 12px;margin-bottom:10px;line-height:1.4}
-.xhero h1{grid-column:1;font-size:clamp(21px,5.8vw,34px);line-height:1.3;margin:0 0 8px}
-.xsub{grid-column:1;font-size:clamp(12.5px,3.4vw,16px);margin:0 0 14px;line-height:1.5}
-.xheroimg{grid-column:2;grid-row:1/4;align-self:end;position:relative;right:auto;top:auto;width:100%;height:auto;aspect-ratio:10/11;max-height:none;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%);mask-image:linear-gradient(to right,transparent 0,#000 16%)}
-.xhs{grid-column:1/-1;max-width:none;margin-top:6px}}
+.xpill{grid-column:1;grid-row:1;justify-self:start;font-size:12.5px;padding:5px 12px;margin-bottom:8px;line-height:1.4}
+.xhero h1{grid-column:1;grid-row:2;font-size:clamp(21px,5.8vw,34px);line-height:1.3;margin:0 0 8px}
+.xsub{grid-column:1;grid-row:3;font-size:clamp(12.5px,3.4vw,16px);margin:0 0 10px;line-height:1.5}
+.xhs{grid-column:1 / -1;grid-row:4;position:relative;z-index:2;max-width:none;margin-top:6px;margin-bottom:10px}
+.xheroimg{grid-column:2;grid-row:5;justify-self:end;align-self:end;position:relative;right:0;top:auto;width:100%;max-width:220px;height:auto;max-height:220px;aspect-ratio:10/11;object-fit:cover;object-position:right bottom;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28%);mask-image:linear-gradient(to right,transparent 0,#000 28%);z-index:1}}
 .xfeat{position:relative;margin-top:-44px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .xf{background:#fff;border-radius:14px;padding:13px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;box-shadow:0 4px 14px rgba(61,10,42,.10);transition:transform .2s}
 @media (hover:hover){.xf:hover{transform:translateY(-2px)}}
