@@ -22,7 +22,9 @@ a{color:inherit;text-decoration:none}
 .xbar{display:flex;align-items:center;justify-content:space-between;height:76px;gap:12px}
 .xlogo{display:flex;flex-direction:column;gap:0;flex:0 0 auto}
 .xlogo img{height:clamp(30px,9vw,44px);width:auto;display:block}
-.xlogo small{display:block;width:100%;text-align:right;font-family:Georgia,serif;font-style:italic;font-weight:600;font-size:11px;color:#6B5863;letter-spacing:.3px;white-space:nowrap;line-height:1.2;margin-top:0}@media (max-width:520px){.xlogo small{font-size:9.5px}}@media (max-width:399px){.xlogo small{display:none}}
+.xlogo small{display:block;width:100%;text-align:right;font-family:Georgia,serif;font-style:italic;font-weight:600;font-size:11px;color:#6B5863;letter-spacing:.3px;white-space:nowrap;line-height:1.2;margin-top:0}
+@media (max-width:520px){.xlogo small{font-size:9.5px}}
+@media (max-width:399px){.xlogo small{display:none}}
 @media (max-width:520px){.xlogo img{height:35px}.xlogo small{font-size:9.5px}}
 .xnav>a,.xdd>a{padding:9px 13px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
 .xnav a:hover{background:#FBE4F1}
@@ -38,7 +40,7 @@ a{color:inherit;text-decoration:none}
 .xmnav a.sub{padding:9px 0 9px 18px;font-size:16px;color:#5B4A55}
 .xmnav a.on{color:#B0006D;font-weight:700}
 @media (max-width:1100px){.xnav{display:none}.xburger{display:flex}.xmnav.open{display:block}}
-.xheroimg{position:absolute;right:-24px;top:0;
+.xhero picture{display:contents}
 .xhero{position:relative;overflow:hidden;color:#fff;padding:48px 0 84px;background:linear-gradient(90deg,#4C0231 0%,#58023A 55%,#5E0238 100%)}
 .xheroimg{position:absolute;right:0;top:0;height:100%;width:min(50%,700px);object-fit:cover;object-position:right bottom;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 30%);mask-image:linear-gradient(to right,transparent 0,#000 30%)}
 .xhgrid{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:center;min-height:300px}
@@ -55,10 +57,9 @@ a{color:inherit;text-decoration:none}
 .xhgrid>div:last-child{display:none}
 .xpill{grid-column:1;justify-self:start;font-size:12.5px;padding:5px 12px;margin-bottom:6px;line-height:1.4}
 .xhero h1{grid-column:1;font-size:clamp(21px,5.8vw,34px);line-height:1.3;margin:0 0 6px}
-.xhs{grid-column:1/-1;max-width:none;margin-top:0;position:relative;z-index:5}
+.xsub{grid-column:1;font-size:clamp(12.5px,3.4vw,16px);margin:0 0 10px;line-height:1.5}
 .xheroimg{position:absolute;right:16px;top:16px;width:38%;height:calc(100% - 56px);aspect-ratio:10/11;max-height:none;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%);mask-image:linear-gradient(to right,transparent 0,#000 16%)}
-.xhs{grid-column:1/-1;max-width:none;margin-top:0}
-}
+.xhs{grid-column:1/-1;max-width:none;margin-top:0}}
 .xfeat{position:relative;margin-top:-44px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .xf{background:#fff;border-radius:14px;padding:13px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;box-shadow:0 4px 14px rgba(61,10,42,.10);transition:transform .2s}
 @media (hover:hover){.xf:hover{transform:translateY(-2px)}}
@@ -74,8 +75,7 @@ a{color:inherit;text-decoration:none}
 .xf .ic svg{width:21px;height:21px}
 .xf .t{font-size:14.5px}
 .xf .d{font-size:10.5px;min-height:28px}
-.xf .go{width:22px;height:22px;margin-top:6px}
-}
+.xf .go{width:22px;height:22px;margin-top:6px}}
 .xg2{display:grid;grid-template-columns:1.75fr 1fr;gap:20px;align-items:start}
 @media (max-width:900px){.xg2{grid-template-columns:1fr}}
 .xph{background:linear-gradient(90deg,#A60063,#C1117A);color:#fff;padding:13px 20px;border-radius:16px 16px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:21px}
