@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import TextPage from "../components/TextPage";
 
-export const metadata: Metadata = { title: "শর্তাবলী | BD Nursing Jobs" };
+export const metadata: Metadata = { title: "শর্তাবলী | Bdnursingjobs" };
 
 export default function Page() {
   return (
     <TextPage title="শর্তাবলী" crumb="শর্তাবলী">
-      <p>BD Nursing Jobs ব্যবহার করলে আপনি নিচের শর্তগুলো মেনে নিচ্ছেন বলে ধরা হবে।</p>
+      <p>Bdnursingjobs ব্যবহার করলে আপনি নিচের শর্তগুলো মেনে নিচ্ছেন বলে ধরা হবে।</p>
       <h2>সাইট ব্যবহার</h2>
       <p>সাইটের তথ্য শুধু ব্যক্তিগত ও তথ্যমূলক কাজে ব্যবহার করা যাবে। অনুমতি ছাড়া সাইটের লেখা অন্যত্র বাণিজ্যিকভাবে ব্যবহার করা যাবে না।</p>
       <h2>সার্ভিস অর্ডার</h2>

@@ -25,7 +25,7 @@ export default function SiteHeader() {
       <div className="wrap xbar">
         <Link href="/" className="xlogo" aria-label="BDNursingJobs হোম">
           <img src={LOGO} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" />
-          <small>Jobs • Career • Results • Nursing News</small>
+          <small>Built for Your Career.</small>
         </Link>
         <nav className="xnav">
           {nav.map((l) =>

@@ -3,7 +3,7 @@ import ListPage from "../components/ListPage";
 import { sbGet, fmtDate, type Row } from "../lib/supabase";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "রেজাল্ট | BD Nursing Jobs", description: "নিয়োগ ও পরীক্ষার সর্বশেষ ফলাফল এক জায়গায়।" };
+export const metadata: Metadata = { title: "রেজাল্ট | Bdnursingjobs", description: "নিয়োগ ও পরীক্ষার সর্বশেষ ফলাফল এক জায়গায়।" };
 
 export default async function Page() {
   const rows = await sbGet<Row>("results", "order=created_at.desc");

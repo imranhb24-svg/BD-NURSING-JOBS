@@ -4,7 +4,7 @@ import PageHead from "../components/PageHead";
 import ExamClient from "./ExamClient";
 
 export const metadata: Metadata = {
-  title: "ফ্রি MCQ পরীক্ষা | BDNURSINGJOBS",
+  title: "ফ্রি MCQ পরীক্ষা | Bdnursingjobs",
   description: "নার্সিং নিয়োগ পরীক্ষার জন্য অনলাইন MCQ মডেল টেস্ট।",
 };
 

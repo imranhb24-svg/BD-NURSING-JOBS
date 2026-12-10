@@ -14,7 +14,7 @@ const CSS = `
 .mq-in:focus{outline:2px solid #B0006D;outline-offset:1px}
 .mq-lab{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:15px}
 .mq-lab small{font-weight:400;color:#6B5863}
-.mq-bar{position:sticky;top:72px;z-index:20;background:#fff;border:1px solid #EBDDE6;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 4px 14px rgba(61,10,42,.08)}
+.mq-bar{position:sticky;top:76px;z-index:20;background:#fff;border:1px solid #EBDDE6;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 4px 14px rgba(61,10,42,.08)}
 .mq-timer{font-size:24px;font-weight:700;color:#8A0053;font-variant-numeric:tabular-nums}
 .mq-timer.low{color:#B3261E}
 .mq-opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px 16px;border:1.5px solid #E0CCD8;border-radius:14px;background:#fff;font:inherit;font-size:17px;line-height:1.5;cursor:pointer;margin-bottom:10px;min-height:56px;color:#2A1E27}

@@ -3,7 +3,7 @@ import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
 import { waLink } from "../site";
 
-export const metadata: Metadata = { title: "CV ও ক্যারিয়ার সার্ভিস | BD Nursing Jobs", description: "নার্সদের জন্য CV তৈরি, রিভিউ, কভার লেটার ও চাকরিতে আবেদন সেবা।" };
+export const metadata: Metadata = { title: "CV ও ক্যারিয়ার সার্ভিস | Bdnursingjobs", description: "নার্সদের জন্য CV তৈরি, রিভিউ, কভার লেটার ও চাকরিতে আবেদন সেবা।" };
 
 const services = [
   { t: "CV তৈরি", d: "আপনার তথ্য থেকে নার্সিং পেশার উপযোগী পরিপাটি, নির্ভুল CV।", name: "CV তৈরি" },

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import TextPage from "../components/TextPage";
 
-export const metadata: Metadata = { title: "আমাদের সম্পর্কে | BD Nursing Jobs" };
+export const metadata: Metadata = { title: "আমাদের সম্পর্কে | Bdnursingjobs" };
 
 export default function Page() {
   return (
     <TextPage title="আমাদের সম্পর্কে" crumb="আমাদের সম্পর্কে">
-      <p>BD Nursing Jobs বাংলাদেশের নার্স ও হেলথকেয়ার পেশাজীবীদের জন্য একটি তথ্যভিত্তিক প্ল্যাটফর্ম।</p>
+      <p>Bdnursingjobs বাংলাদেশের নার্স ও হেলথকেয়ার পেশাজীবীদের জন্য একটি তথ্যভিত্তিক প্ল্যাটফর্ম।</p>
       <h2>আমরা কী করি</h2>
       <ul>
         <li>সরকারি, বেসরকারি ও এনজিও নার্সিং চাকরির নিয়োগ বিজ্ঞপ্তি প্রকাশ</li>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import TextPage from "../components/TextPage";
 import { site, waLink } from "../site";
 
-export const metadata: Metadata = { title: "যোগাযোগ | BD Nursing Jobs" };
+export const metadata: Metadata = { title: "যোগাযোগ | Bdnursingjobs" };
 
 export default function Page() {
   return (

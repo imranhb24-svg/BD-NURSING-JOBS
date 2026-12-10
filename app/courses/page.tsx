@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
 
-export const metadata: Metadata = { title: "অনলাইন কোর্স | BD Nursing Jobs", description: "নার্সদের দক্ষতা বাড়ানোর অনলাইন কোর্স।" };
+export const metadata: Metadata = { title: "অনলাইন কোর্স | Bdnursingjobs", description: "নার্সদের দক্ষতা বাড়ানোর অনলাইন কোর্স।" };
 
 export default function Page() {
   return (

@@ -14,17 +14,17 @@ export type Settings = {
 };
 
 export const DEFAULTS: Settings = {
-  general: { name: "BDNURSINGJOBS", description: "বাংলাদেশের নার্সদের চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম", email: site.email, phone: "", whatsapp: site.whatsapp, address: "ঢাকা, বাংলাদেশ" },
+  general: { name: "Bdnursingjobs", description: "বাংলাদেশের নার্সদের চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম", email: site.email, phone: "", whatsapp: site.whatsapp, address: "ঢাকা, বাংলাদেশ" },
   social: { facebook: social.facebook, telegram: social.telegram, youtube: social.youtube },
   announcement: { visible: "auto", text: "", link: "" },
   hero: {
     pill: "বাংলাদেশের নার্সদের জন্য নির্ভরযোগ্য প্ল্যাটফর্ম",
     headline: "আপনার নার্সিং ক্যারিয়ারের সঠিক পথচলার সঙ্গী",
-    highlight: "BD Nursing Jobs",
+    highlight: "Bdnursingjobs",
     subline: "চাকরি খুঁজুন | CV তৈরি করুন | সর্বশেষ খবর জানুন",
     placeholder: "যেমন: স্টাফ নার্স, সরকারি চাকরি...",
   },
-  footer: { about: "বাংলাদেশের নার্সদের জন্য একটি নির্ভরযোগ্য চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম।", copyright: "BD Nursing Jobs. সর্বস্বত্ব সংরক্ষিত" },
+  footer: { about: "বাংলাদেশের নার্সদের জন্য একটি নির্ভরযোগ্য চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম।", copyright: "Bdnursingjobs. সর্বস্বত্ব সংরক্ষিত" },
   cv: { price: config.cvPrice },
 };
 

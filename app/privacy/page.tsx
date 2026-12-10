@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import TextPage from "../components/TextPage";
 import { site } from "../site";
 
-export const metadata: Metadata = { title: "প্রাইভেসি পলিসি | BD Nursing Jobs" };
+export const metadata: Metadata = { title: "প্রাইভেসি পলিসি | Bdnursingjobs" };
 
 export default function Page() {
   return (
     <TextPage title="প্রাইভেসি পলিসি" crumb="প্রাইভেসি পলিসি">
-      <p>এই পলিসিতে বলা হয়েছে BD Nursing Jobs ওয়েবসাইট ব্যবহারের সময় আপনার তথ্য কীভাবে ব্যবহার করা হয়।</p>
+      <p>এই পলিসিতে বলা হয়েছে Bdnursingjobs ওয়েবসাইট ব্যবহারের সময় আপনার তথ্য কীভাবে ব্যবহার করা হয়।</p>
       <h2>আমরা কী তথ্য নিই</h2>
       <p>সাইট ঘুরে দেখতে আপনাকে কোনো তথ্য দিতে হয় না। CV বা আবেদন সেবা নিতে আপনি যে নাম, যোগাযোগের তথ্য ও কাগজপত্র আমাদের পাঠান, সেগুলো শুধু ওই কাজের জন্য ব্যবহার করা হয়।</p>
       <h2>কুকি ও বিজ্ঞাপন</h2>
