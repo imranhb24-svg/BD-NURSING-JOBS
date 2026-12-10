@@ -1,3 +1,4 @@
+
 export const css = `
 *{box-sizing:border-box}
 body{margin:0}
@@ -41,10 +42,10 @@ a{color:inherit;text-decoration:none}
 .xhero{position:relative;overflow:hidden;color:#fff;padding:48px 0 84px;background:linear-gradient(90deg,#4C0231 0%,#58023A 55%,#5E0238 100%)}
 .xheroimg{position:absolute;right:0;top:0;height:100%;width:min(50%,700px);object-fit:cover;object-position:right bottom;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 30%);mask-image:linear-gradient(to right,transparent 0,#000 30%)}
 .xhgrid{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:center;min-height:300px}
-.xpill{display:inline-block;padding:7px 18px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.08);font-size:15px;margin-bottom:6px}
-.xhero h1{margin:0 0 4px;font-size:46px;line-height:1.28;font-weight:700}
+.xpill{display:inline-block;padding:7px 18px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.08);font-size:15px;margin-bottom:14px}
+.xhero h1{margin:0 0 9px;font-size:46px;line-height:1.28;font-weight:700}
 .gold{color:#FFC21A;display:block}
-.xsub{font-size:19px;margin:0 0 8px;color:#fff}
+.xsub{font-size:19px;margin:0 0 16px;color:#fff}
 .xhs{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:7px 8px 7px 14px;max-width:540px;border:3px solid rgba(255,255,255,.55);background-clip:padding-box;box-shadow:0 10px 28px rgba(0,0,0,.28);color:#8A7783}
 .xhs input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;padding:0 6px;color:#2A1E27;min-height:44px}
 .xhs button{border:0;border-radius:10px;background:#B0006D;color:#fff;font:inherit;font-size:17px;font-weight:700;padding:0 26px;cursor:pointer;min-height:44px}
@@ -52,11 +53,11 @@ a{color:inherit;text-decoration:none}
 .xhero{padding:16px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);column-gap:6px;align-items:start}
 .xhgrid,.xhgrid>div:first-child{display:contents}
 .xhgrid>div:last-child{display:none}
-.xpill{grid-column:1;justify-self:start;font-size:12.5px;padding:5px 12px;margin-bottom:10px;line-height:1.4}
-.xhero h1{grid-column:1;font-size:clamp(21px,5.8vw,34px);line-height:1.3;margin:0 0 8px}
-.xsub{grid-column:1;font-size:clamp(12.5px,3.4vw,16px);margin:0 0 14px;line-height:1.5}
-.xheroimg{grid-column:2;grid-row:1/4;align-self:end;position:relative;right:auto;top:auto;width:100%;height:auto;aspect-ratio:10/11;max-height:none;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%);mask-image:linear-gradient(to right,transparent 0,#000 16%)}
-.xhs{grid-column:1/-1;max-width:none;margin-top:6px}
+.xpill{grid-column:1;justify-self:start;font-size:12.5px;padding:5px 12px;margin-bottom:6px;line-height:1.4}
+.xhero h1{grid-column:1;font-size:clamp(21px,5.8vw,34px);line-height:1.3;margin:0 0 6px}
+.xsub{grid-column:1;font-size:clamp(12.5px,3.4vw,16px);margin:0 0 10px;line-height:1.5}
+.xheroimg{position:absolute;right:16px;top:16px;width:38%;height:calc(100% - 56px);aspect-ratio:10/11;max-height:none;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%);mask-image:linear-gradient(to right,transparent 0,#000 16%)}
+.xhs{grid-column:1/-1;max-width:none;margin-top:0}
 }
 .xfeat{position:relative;margin-top:-44px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .xf{background:#fff;border-radius:14px;padding:13px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;box-shadow:0 4px 14px rgba(61,10,42,.10);transition:transform .2s}
@@ -115,7 +116,6 @@ a{color:inherit;text-decoration:none}
 .xci{display:flex;gap:10px;align-items:flex-start;line-height:1.55;overflow-wrap:anywhere;word-break:break-word}
 .xci svg{flex:0 0 18px;margin-top:3px}
 .xcol .xsoc{margin-top:4px}
-
 .fl{display:flex;flex-direction:column;gap:12px;color:#F3D9E8}
 .fh{font-weight:700;color:#fff;font-size:18px;margin-bottom:6px}
 .ad{min-height:90px;border:1.5px dashed #D9B8CB;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;color:#6B5863;font-size:14px;text-align:center;padding:8px}
