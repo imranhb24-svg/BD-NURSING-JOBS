@@ -21,7 +21,7 @@ a{color:inherit;text-decoration:none}
 .xbar{display:flex;align-items:center;justify-content:space-between;height:76px;gap:12px}
 .xlogo{display:flex;flex-direction:column;gap:3px;flex:0 0 auto}
 .xlogo img{height:clamp(30px,9vw,44px);width:auto;display:block}
-.xlogo small {display: block;text-align: center;width: 100%;margin-top: 3px;}
+.xlogo small{font-size:11px;color:#6B5863;letter-spacing:.2px;white-space:nowrap}
 @media (max-width:520px){.xlogo small{font-size:9.5px}}
 @media (max-width:399px){.xlogo small{display:none}}
 .xnav{display:flex;align-items:center;gap:2px;font-size:16px;font-weight:500}
@@ -58,7 +58,8 @@ a{color:inherit;text-decoration:none}
 .xhero h1{grid-column:1;font-size:clamp(21px,5.8vw,34px);line-height:1.3;margin:0 0 8px}
 .xsub{grid-column:1;font-size:clamp(12.5px,3.4vw,16px);margin:0 0 14px;line-height:1.5}
 .xheroimg{grid-column:2;grid-row:1/4;align-self:end;position:relative;right:auto;top:auto;width:100%;height:auto;aspect-ratio:10/11;max-height:none;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%);mask-image:linear-gradient(to right,transparent 0,#000 16%)}
-.xhs{grid-column:1/-1;max-width:none;margin-top:6px}}
+.xhs{grid-column:1/-1;max-width:none;margin-top:6px}
+}
 .xfeat{position:relative;margin-top:-44px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .xf{background:#fff;border-radius:14px;padding:13px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;box-shadow:0 4px 14px rgba(61,10,42,.10);transition:transform .2s}
 @media (hover:hover){.xf:hover{transform:translateY(-2px)}}
@@ -116,6 +117,7 @@ a{color:inherit;text-decoration:none}
 .xci{display:flex;gap:10px;align-items:flex-start;line-height:1.55;overflow-wrap:anywhere;word-break:break-word}
 .xci svg{flex:0 0 18px;margin-top:3px}
 .xcol .xsoc{margin-top:4px}
+
 .fl{display:flex;flex-direction:column;gap:12px;color:#F3D9E8}
 .fh{font-weight:700;color:#fff;font-size:18px;margin-bottom:6px}
 .ad{min-height:90px;border:1.5px dashed #D9B8CB;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;color:#6B5863;font-size:14px;text-align:center;padding:8px}
