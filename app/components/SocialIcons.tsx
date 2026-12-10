@@ -1,15 +1,14 @@
 import Ico from "./xicons";
-import { social } from "../social";
-import { waLink } from "../site";
 
-// সব আইকন একই রঙের ও সাদামাটা। লিংক ফাঁকা থাকলে আইকন দেখানো হয় না।
-export default function SocialIcons({ big = false }: { big?: boolean }) {
+// সব আইকন একই রঙের। লিংক ফাঁকা থাকলে আইকন দেখানো হয় না।
+export default function SocialIcons({ big = false, facebook, telegram, youtube, whatsapp }: { big?: boolean; facebook: string; telegram: string; youtube: string; whatsapp: string }) {
+  const wa = /^\d{8,15}$/.test(whatsapp) ? `https://wa.me/${whatsapp}?text=${encodeURIComponent("আসসালামু আলাইকুম")}` : "";
   const items = [
-    { n: "fb", href: social.facebook, l: "Facebook" },
-    { n: "yt", href: social.youtube, l: "YouTube" },
-    { n: "tg", href: social.telegram, l: "Telegram" },
-    { n: "wa", href: waLink("আসসালামু আলাইকুম"), l: "WhatsApp" },
-  ].filter((i) => i.href);
+    { n: "fb", href: facebook, l: "Facebook" },
+    { n: "yt", href: youtube, l: "YouTube" },
+    { n: "tg", href: telegram, l: "Telegram" },
+    { n: "wa", href: wa, l: "WhatsApp" },
+  ].filter((i) => /^https?:\/\//i.test(i.href));
   return (
     <span className="xsoc">
       {items.map((i) => (

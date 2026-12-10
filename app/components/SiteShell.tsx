@@ -6,12 +6,15 @@ import SocialIcons from "./SocialIcons";
 import Ico from "./xicons";
 import { css } from "./siteCss";
 import { LOGO_WHITE, LOGO_W, LOGO_H, FAVICON } from "./logoData";
-import { site } from "../site";
+import { getSettings } from "../lib/settings";
 
 export { AdSlot };
 
-export default function SiteShell({ children, ad = true }: { children: React.ReactNode; ad?: boolean }) {
-  const phone = /^\d+$/.test(site.whatsapp) ? `+${site.whatsapp}` : "";
+export default async function SiteShell({ children, ad = true }: { children: React.ReactNode; ad?: boolean }) {
+  const st = await getSettings();
+  const g = st.general;
+  const so = { facebook: st.social.facebook, telegram: st.social.telegram, youtube: st.social.youtube, whatsapp: g.whatsapp };
+  const phone = g.phone || (/^\d+$/.test(g.whatsapp) ? `+${g.whatsapp}` : "");
   const arrow = <Ico name="arrow" size={14} />;
   return (
     <div className="site">
@@ -20,10 +23,10 @@ export default function SiteShell({ children, ad = true }: { children: React.Rea
       <style>{css}</style>
       <div className="xtop">
         <div className="wrap xtopin">
-          <Announcement />
+          <Announcement visible={st.announcement.visible} text={st.announcement.text} link={st.announcement.link} />
           <span className="xtr">
             <span className="xtl"><Link href="/contact">যোগাযোগ</Link><i /><Link href="/about">আমাদের সম্পর্কে</Link></span>
-            <SocialIcons />
+            <SocialIcons {...so} />
           </span>
         </div>
       </div>
@@ -38,7 +41,7 @@ export default function SiteShell({ children, ad = true }: { children: React.Rea
         <div className="wrap xfgrid">
           <div>
             <img src={LOGO_WHITE} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" style={{ height: 46, width: "auto", maxWidth: "100%" }} />
-            <p style={{ margin: "14px 0 0", color: "#F3D9E8", lineHeight: 1.75, fontSize: 17 }}>বাংলাদেশের নার্সদের জন্য একটি নির্ভরযোগ্য চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম।</p>
+            <p style={{ margin: "14px 0 0", color: "#F3D9E8", lineHeight: 1.75, fontSize: 17 }}>{st.footer.about}</p>
           </div>
           <div className="fl">
             <div className="fh">দ্রুত লিংক</div>
@@ -50,14 +53,14 @@ export default function SiteShell({ children, ad = true }: { children: React.Rea
           </div>
           <div className="fl">
             <div className="fh">যোগাযোগ</div>
-            <span><Ico name="mail" size={18} />{site.email}</span>
-            <span><Ico name="pin" size={18} />ঢাকা, বাংলাদেশ</span>
+            <span><Ico name="mail" size={18} />{g.email}</span>
+            {g.address && <span><Ico name="pin" size={18} />{g.address}</span>}
             {phone && <span><Ico name="phone" size={18} />{phone}</span>}
-            <SocialIcons big />
+            <SocialIcons big {...so} />
           </div>
         </div>
         <div className="wrap xfbot">
-          <span className="xfl"><span>© {new Date().getFullYear()} BD Nursing Jobs. সর্বস্বত্ব সংরক্ষিত</span><Link href="/privacy">গোপনীয়তা নীতি</Link><Link href="/terms">ব্যবহারের শর্তাবলী</Link><Link href="/about">আমাদের সম্পর্কে</Link><Link href="/disclaimer">ডিসক্লেইমার</Link></span>
+          <span className="xfl"><span>© {new Date().getFullYear()} {st.footer.copyright}</span><Link href="/privacy">গোপনীয়তা নীতি</Link><Link href="/terms">ব্যবহারের শর্তাবলী</Link><Link href="/about">আমাদের সম্পর্কে</Link><Link href="/disclaimer">ডিসক্লেইমার</Link></span>
           <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>Made with <span style={{ color: "#FF3B6B", display: "inline-flex" }}><Ico name="heart" size={16} fill /></span> for Nurses of Bangladesh</span>
         </div>
       </footer>

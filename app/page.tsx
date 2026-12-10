@@ -6,7 +6,7 @@ import Icon from "./components/icons";
 import Ico from "./components/xicons";
 import { HERO_ART, HERO_W, HERO_H, SKY_ART } from "./components/heroArt";
 import { MARK_WHITE } from "./components/logoData";
-import { config } from "./config";
+import { getSettings } from "./lib/settings";
 import { sbGet, sbCount, fmtDate, type Row } from "./lib/supabase";
 import type { Job } from "./jobs/data";
 
@@ -48,11 +48,16 @@ function CvArt() {
 }
 
 export default async function HomePage() {
-  const [jobs, news, nJobs, nRes, nNews, nArt] = await Promise.all([
-    sbGet<Job>("jobs", "order=created_at.desc&limit=3"),
+  const [feat, latest, st, news, nJobs, nRes, nNews, nArt] = await Promise.all([
+    sbGet<Job>("jobs", "is_featured=eq.true&order=created_at.desc&limit=3"),
+    sbGet<Job>("jobs", "order=created_at.desc&limit=6"),
+    getSettings(),
     sbGet<Row>("news", "order=created_at.desc&limit=5"),
     sbCount("jobs"), sbCount("results"), sbCount("news"), sbCount("articles"),
   ]);
+  // চিহ্নিত (Featured) চাকরি আগে, বাকি জায়গা সর্বশেষ চাকরি দিয়ে পূরণ
+  const jobs = [...feat, ...latest.filter((j) => !feat.some((f) => f.id === j.id))].slice(0, 3);
+  const h = st.hero;
   const bn = (n: number) => n.toLocaleString("bn-BD");
   const stats = [
     { n: nJobs, l: "চাকরির বিজ্ঞপ্তি", i: "job" },
@@ -68,13 +73,13 @@ export default async function HomePage() {
         <img className="xheroimg" src={HERO_ART} width={HERO_W} height={HERO_H} alt="" />
         <div className="wrap xhgrid">
           <div>
-            <span className="xpill">বাংলাদেশের নার্সদের জন্য নির্ভরযোগ্য প্ল্যাটফর্ম</span>
-            <h1>আপনার নার্সিং ক্যারিয়ারের সঠিক পথচলার সঙ্গী <span className="gold">BD Nursing Jobs</span></h1>
-            <p className="xsub">চাকরি খুঁজুন &nbsp;|&nbsp; CV তৈরি করুন &nbsp;|&nbsp; সর্বশেষ খবর জানুন</p>
+            <span className="xpill">{h.pill}</span>
+            <h1>{h.headline} <span className="gold">{h.highlight}</span></h1>
+            <p className="xsub">{h.subline}</p>
             <form action="/jobs" method="get" className="xhs">
               <Ico name="search" size={20} />
               <label htmlFor="hq" style={{ position: "absolute", left: -9999 }}>খুঁজুন</label>
-              <input id="hq" name="q" placeholder="যেমন: স্টাফ নার্স, সরকারি চাকরি..." />
+              <input id="hq" name="q" placeholder={h.placeholder} />
               <button type="submit">খুঁজুন</button>
             </form>
           </div>
@@ -127,7 +132,7 @@ export default async function HomePage() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="big">প্রফেশনাল<br />CV তৈরি করুন</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 6 }}>
-                  {config.cvPrice && <span style={{ fontSize: 14 }}>মাত্র {config.cvPrice} টাকায়</span>}
+                  {st.cv.price && <span style={{ fontSize: 14 }}>মাত্র {st.cv.price} টাকায়</span>}
                   <Link href="/cv-service" className="xgold">এখনই করুন →</Link>
                 </div>
               </div>
