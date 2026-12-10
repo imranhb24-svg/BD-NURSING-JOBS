@@ -40,12 +40,12 @@ a{color:inherit;text-decoration:none}
 @media (max-width:1100px){.xnav{display:none}.xburger{display:flex}.xmnav.open{display:block}}
 .xhero picture{display:contents}
 .xhero{position:relative;overflow:hidden;color:#fff;padding:48px 0 84px;background:linear-gradient(90deg,#4C0231 0%,#58023A 55%,#5E0238 100%)}
-.xheroimg{position:absolute;right:0;top:0;height:100%;width:min(50%,700px);object-fit:cover;object-position:right bottom;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 30%);mask-image:linear-gradient(to right,transparent 0,#000 30%)}
+.xheroimg{position:absolute;right:-24px;top:0;height:100%;width:min(56%,760px);object-fit:cover;object-position:right bottom;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 30%);mask-image:linear-gradient(to right,transparent 0,#000 30%)}
 .xhgrid{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:center;min-height:300px}
-.xpill{display:inline-block;padding:7px 18px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.08);font-size:15px;margin-bottom:14px}
-.xhero h1{margin:0 0 9px;font-size:46px;line-height:1.28;font-weight:700}
+.xpill{display:inline-block;padding:7px 18px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.08);font-size:15px;margin-bottom:10px}
+.xhero h1{margin:0 0 8px;font-size:46px;line-height:1.28;font-weight:700}
 .gold{color:#FFC21A;display:block}
-.xsub{font-size:19px;margin:0 0 16px;color:#fff}
+.xsub{font-size:19px;margin:0 0 14px;color:#fff}
 .xhs{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:7px 8px 7px 14px;max-width:540px;border:3px solid rgba(255,255,255,.55);background-clip:padding-box;box-shadow:0 10px 28px rgba(0,0,0,.28);color:#8A7783}
 .xhs input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;padding:0 6px;color:#2A1E27;min-height:44px}
 .xhs button{border:0;border-radius:10px;background:#B0006D;color:#fff;font:inherit;font-size:17px;font-weight:700;padding:0 26px;cursor:pointer;min-height:44px}
@@ -54,6 +54,11 @@ a{color:inherit;text-decoration:none}
 .xhgrid,.xhgrid>div:first-child{display:contents}
 .xhgrid>div:last-child{display:none}
 .xpill{grid-column:1;justify-self:start;font-size:12.5px;padding:5px 12px;margin-bottom:6px;line-height:1.4}
+.xhero h1{grid-column:1;font-size:clamp(21px,5.8vw,34px);line-height:1.3;margin:0 0 6px}
+.xsub{grid-column:1;font-size:clamp(12.5px,3.4vw,16px);margin:0 0 10px;line-height:1.5}
+.xheroimg{grid-column:2;grid-row:1/4;align-self:end;position:relative;right:auto;top:auto;width:100%;height:auto;aspect-ratio:10/11;max-height:none;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%);mask-image:linear-gradient(to right,transparent 0,#000 16%)}
+.xhs{grid-column:1/-1;max-width:none;margin-top:0}
+}
 .xhero h1{grid-column:1;font-size:clamp(21px,5.8vw,34px);line-height:1.3;margin:0 0 6px}
 .xsub{grid-column:1;font-size:clamp(12.5px,3.4vw,16px);margin:0 0 10px;line-height:1.5}
 .xheroimg{position:absolute;right:16px;top:16px;width:38%;height:calc(100% - 56px);aspect-ratio:10/11;max-height:none;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%);mask-image:linear-gradient(to right,transparent 0,#000 16%)}
