@@ -11,12 +11,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+    const accountId = '0113f75e1c49b95f0f647ab8f45aa370';
     const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
-    if (!accountId || !apiToken) {
+    if (!apiToken) {
       return NextResponse.json(
-        { error: 'সার্ভারে Cloudflare API কনফিগার করা নেই।' },
+        { error: 'সার্ভারে Cloudflare API Token কনফিগার করা নেই।' },
         { status: 500 }
       );
     }
