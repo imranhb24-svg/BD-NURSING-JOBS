@@ -53,7 +53,6 @@ export default function Page() {
         </div>
       </section>
 
-      {/* নতুন যুক্ত করা AI CV রিভিউ সেকশন */}
       <section className="wrap" style={{ paddingTop: 48 }}>
         <AiCvReviewer />
       </section>
