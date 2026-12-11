@@ -21,7 +21,7 @@ a{color:inherit;text-decoration:none}
 .xbar{display:flex;align-items:center;justify-content:space-between;height:76px;gap:12px}
 .xlogo{display:flex;flex-direction:column;gap:3px;flex:0 0 auto}
 .xlogo img{height:clamp(30px,9vw,44px);width:auto;display:block}
-.xlogo small{display:block;width:74%;margin-left:26%;font-family:Arial,sans-serif;font-size:11.5px;font-weight:600;color:#222;letter-spacing:.7px;line-height:1.4;white-space:nowrap;text-align:center}
+.xlogo small{display:block;width:74%;margin-left:26%;margin-top:-2px;font-family:Georgia,'Times New Roman',serif;font-size:11.5px;font-weight:700;font-style:italic;color:#222;letter-spacing:.35px;line-height:1.15;white-space:nowrap;text-align:center}
 @media (max-width:520px){.xlogo small{font-size:10px;letter-spacing:.6px}}
 @media (max-width:399px){.xlogo small{display:none}}
 .xnav{display:flex;align-items:center;gap:2px;font-size:16px;font-weight:500}
