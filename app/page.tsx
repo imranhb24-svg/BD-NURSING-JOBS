@@ -4,7 +4,7 @@ import SiteShell from "./components/SiteShell";
 import AdSlot from "./components/AdSlot";
 import Icon from "./components/icons";
 import Ico from "./components/xicons";
-import { HERO_ART, HERO_W, HERO_H, SKY_ART } from "./components/heroArt";
+import { HERO_ART, HERO_W, HERO_H, HERO_ART_M } from "./components/heroArt";
 import { MARK_WHITE } from "./components/logoData";
 import { getSettings } from "./lib/settings";
 import { sbGet, sbCount, fmtDate, type Row } from "./lib/supabase";
@@ -13,13 +13,13 @@ import type { Job } from "./jobs/data";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "BD Nursing Jobs | বাংলাদেশের নার্সদের চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম",
+  title: "Bdnursingjobs | বাংলাদেশের নার্সদের চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম",
   description: "সরকারি ও বেসরকারি নার্সিং চাকরির বিজ্ঞপ্তি, রেজাল্ট, নিউজ, CV তৈরি ও MCQ প্রস্তুতি এক জায়গায়।",
 };
 
 const tiles = [
   { icon: "job", href: "/jobs", t: "চাকরি", d: "সকল চাকরির বিজ্ঞপ্তি" },
-  { icon: "cv", href: "/cv-service", t: "CV তৈরি", d: "প্রফেশনাল CV তৈরি করুন" },
+  { icon: "cv", href: "/cv-service", t: "CV তৈরি ও ক্যারিয়ার সার্ভিস", d: "প্রফেশনাল CV তৈরি করুন" },
   { icon: "news", href: "/news", t: "নিউজ", d: "নতুন খবর ও আপডেট" },
   { icon: "res", href: "/results", t: "রেজাল্ট", d: "পরীক্ষার ফলাফল দেখুন" },
   { icon: "mcq", href: "/mcq", t: "MCQ পরীক্ষা", d: "অনলাইন প্রস্তুতি নিন" },
@@ -48,12 +48,12 @@ function CvArt() {
 }
 
 export default async function HomePage() {
-  const [feat, latest, st, news, nJobs, nRes, nNews, nArt] = await Promise.all([
+  const [feat, latest, st, news, nJobs, nRes, nArt] = await Promise.all([
     sbGet<Job>("jobs", "is_featured=eq.true&order=created_at.desc&limit=3"),
     sbGet<Job>("jobs", "order=created_at.desc&limit=6"),
     getSettings(),
     sbGet<Row>("news", "order=created_at.desc&limit=5"),
-    sbCount("jobs"), sbCount("results"), sbCount("news"), sbCount("articles"),
+    sbCount("jobs"), sbCount("results"), sbCount("articles"),
   ]);
   // চিহ্নিত (Featured) চাকরি আগে, বাকি জায়গা সর্বশেষ চাকরি দিয়ে পূরণ
   const jobs = [...feat, ...latest.filter((j) => !feat.some((f) => f.id === j.id))].slice(0, 3);
@@ -62,7 +62,6 @@ export default async function HomePage() {
   const stats = [
     { n: nJobs, l: "চাকরির বিজ্ঞপ্তি", i: "job" },
     { n: nRes, l: "রেজাল্ট", i: "res" },
-    { n: nNews, l: "নিউজ", i: "news" },
     { n: nArt, l: "আর্টিকেল", i: "art" },
   ];
   const top = news[0];
@@ -70,7 +69,10 @@ export default async function HomePage() {
   return (
     <SiteShell ad={false}>
       <section className="xhero">
-        <img className="xheroimg" src={HERO_ART} width={HERO_W} height={HERO_H} alt="" />
+        <picture>
+          <source media="(max-width: 860px)" srcSet={HERO_ART_M} />
+          <img className="xheroimg" src={HERO_ART} width={HERO_W} height={HERO_H} alt="" />
+        </picture>
         <div className="wrap xhgrid">
           <div>
             <span className="xpill">{h.pill}</span>
@@ -141,11 +143,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {nJobs + nRes + nNews + nArt > 0 && (
+      {nJobs + nRes + nArt > 0 && (
         <section className="wrap" style={{ paddingTop: 22 }}>
           <div className="xstats">
             {stats.map((s) => (
-              <div key={s.l}><span className="si"><Icon name={s.i} /></span><b>{bn(s.n)}</b><span>{s.l}</span></div>
+              <div key={s.l} className="xstc"><span className="ic"><Icon name={s.i} /></span><b>{bn(s.n)}</b><span>{s.l}</span></div>
             ))}
           </div>
         </section>
@@ -182,7 +184,6 @@ export default async function HomePage() {
             {services.map((s) => (
               <div key={s} className="xchk"><span className="ck"><Ico name="check" size={13} stroke={3} /></span><span>{s}</span></div>
             ))}
-            <img className="sky" src={SKY_ART} alt="" />
           </div>
         </div>
       </section>
