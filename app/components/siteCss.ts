@@ -57,8 +57,8 @@ a{color:inherit;text-decoration:none}
 .xpill{grid-column:1;justify-self:start;font-size:12.5px;padding:5px 12px;margin-bottom:8px;line-height:1.4}
 .xhero h1{grid-column:1;font-size:clamp(21px,5.8vw,34px);line-height:1.22;margin:0 0 6px}
 .xsub{grid-column:1;font-size:clamp(12.5px,3.4vw,16px);margin:0 0 12px;line-height:1.45}
-.xheroimg{grid-column:2;grid-row:1/4;align-self:end;position:relative;right:auto;top:auto;width:calc(100% + 16px);margin-right:-16px;height:auto;aspect-ratio:10/11;max-height:none;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 30%,#000 100%),linear-gradient(to bottom,transparent 0,#000 12%,#000 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 30%,#000 100%),linear-gradient(to bottom,transparent 0,#000 12%,#000 100%);mask-composite:intersect}
-.xhs{grid-column:1/-1;max-width:none;margin-top:6px}
+.xheroimg{position:absolute;right:0;top:0;width:46%;height:calc(100% - 80px);max-height:none;aspect-ratio:auto;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.22) 18%,rgba(0,0,0,.7) 40%,#000 64%),linear-gradient(to bottom,transparent 0,#000 12%,#000 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.22) 18%,rgba(0,0,0,.7) 40%,#000 64%),linear-gradient(to bottom,transparent 0,#000 12%,#000 100%);mask-composite:intersect}
+.xhs{grid-column:1/-1;max-width:none;margin-top:6px;position:relative;z-index:2}
 }
 .xfeat{position:relative;margin-top:-44px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .xf{background:#fff;border-radius:14px;padding:13px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;box-shadow:0 4px 14px rgba(61,10,42,.10);transition:transform .2s}
