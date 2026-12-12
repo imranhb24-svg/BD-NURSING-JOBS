@@ -1,10 +1,8 @@
-
 export const css = `
-
 *{box-sizing:border-box}
 body{margin:0}
 a{color:inherit;text-decoration:none}
-.site{font-family:inherit;background:#FBF7FA;color:#2A1E27;min-height:100vh;overflow-x:clip;text-rendering:optimizeLegibility;font-kerning:normal;-webkit-text-size-adjust:100%}
+.site{font-family:'Noto Sans Bengali',sans-serif;background:#FBF7FA;color:#2A1E27;min-height:100vh;overflow-x:clip;text-rendering:optimizeLegibility;font-kerning:normal;-webkit-text-size-adjust:100%}
 .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
 .xtop{background:#4A0029;color:#fff;font-size:14px}
 .xtopin{display:flex;align-items:center;justify-content:space-between;min-height:42px;gap:12px}

@@ -11,63 +11,63 @@ type Result = { status: "submitted"; attempt_id: string; candidate_name: string;
 type Local = { id: string; token: string };
 type Hist = { attempt_id: string; exam_title: string; exam_type: string; status: string; started_at: string; submitted_at: string | null; obtained_marks: number | null; total_marks: number | null; percentage: number | null; passed: boolean | null };
 
+const FONT = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap";
 const CSS = `
-.mq-in{width:100%;min-height:50px;border:1px solid #E0CCD8;border-radius:12px;padding:0 14px;font:inherit;font-size:17px;background:#fff;color:#2A1E27}
+.mq-root,.mq-root *{font-family:'Noto Sans Bengali',sans-serif;box-sizing:border-box}
+.mq-root{max-width:100%;overflow-x:clip;word-break:break-word;overflow-wrap:anywhere}
+.mq-root .panel{padding:16px;border-radius:16px}
+.mq-in{width:100%;min-height:48px;border:1px solid #E0CCD8;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:#2A1E27}
 .mq-in:focus{outline:2px solid #B0006D;outline-offset:1px}
 .mq-lab{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:15px}
-.mq-lab small{font-weight:400;color:#6B5863}
-.mq-bar{position:sticky;top:76px;z-index:20;background:#fff;border:1px solid #EBDDE6;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 4px 14px rgba(61,10,42,.08)}
-.mq-timer{font-size:26px;font-weight:700;color:#8A0053;font-variant-numeric:tabular-nums;padding:2px 12px;border-radius:10px;background:#FDF4F9}
+.mq-bar{position:sticky;top:76px;z-index:20;background:#fff;border:1px solid #EBDDE6;border-radius:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(61,10,42,.08)}
+.mq-bar .ti{font-size:13px;line-height:1.35;min-width:0}
+.mq-timer{font-size:22px;font-weight:700;color:#8A0053;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:10px;background:#FDF4F9;white-space:nowrap}
 .mq-timer.low{color:#B3261E;background:#FCE8E6}
-.mq-prog{height:6px;border-radius:99px;background:#F1E6ED;overflow:hidden;margin-top:8px;flex-basis:100%}
+.mq-prog{height:5px;border-radius:99px;background:#F1E6ED;overflow:hidden;flex-basis:100%;margin-top:2px}
 .mq-prog i{display:block;height:100%;background:#B0006D;transition:width .25s}
-.mq-opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px 16px;border:1.5px solid #E0CCD8;border-radius:14px;background:#fff;font:inherit;font-size:17px;line-height:1.5;cursor:pointer;margin-bottom:10px;min-height:56px;color:#2A1E27;transition:border-color .12s,background .12s}
+.mq-bar{flex-wrap:wrap}
+.mq-qc{background:#fff;border:1px solid #EBDDE6;border-radius:14px;padding:12px;margin-top:10px;scroll-margin-top:150px}
+.mq-qc.mk{border-color:#E08A00;background:#FFFCF3}
+.mq-qh{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.mq-qn{flex:0 0 auto;min-width:28px;height:28px;padding:0 6px;border-radius:8px;background:#FBE4F1;color:#8A0053;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.mq-qt{flex:1;margin:0;font-size:17px;line-height:1.55;font-weight:600;white-space:pre-wrap}
+.mq-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:9px 12px;border:1.5px solid #E0CCD8;border-radius:12px;background:#fff;font:inherit;font-size:16px;line-height:1.45;cursor:pointer;margin-bottom:6px;min-height:46px;color:#2A1E27;transition:border-color .12s,background .12s}
 .mq-opt:hover{border-color:#B0006D}
 .mq-opt.on{border-color:#B0006D;background:#FDE7F2}
 .mq-opt.ok{border-color:#1B7F3B;background:#E3F5E9;cursor:default}
 .mq-opt.no{border-color:#B3261E;background:#FCE8E6;cursor:default}
-.mq-key{flex:0 0 30px;height:30px;border-radius:50%;border:1.5px solid #B0006D;color:#B0006D;font-weight:700;display:flex;align-items:center;justify-content:center;background:#fff}
+.mq-key{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid #B0006D;color:#B0006D;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;background:#fff;margin-top:1px}
 .mq-opt.on .mq-key{background:#B0006D;color:#fff}
-.mq-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}
-.mq-n{position:relative;height:44px;border-radius:10px;border:1.5px solid #E0CCD8;background:#fff;font:inherit;font-weight:600;cursor:pointer;color:#2A1E27}
-.mq-n.ans{background:#B0006D;color:#fff;border-color:#B0006D}
-.mq-n.mk{border-color:#E08A00}
-.mq-n.mk::after{content:"";position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;background:#FFC21A;border:2px solid #fff}
-.mq-n.cur{outline:3px solid #FFC21A;outline-offset:1px}
-.mq-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#6B5863;margin:0 0 12px}
-.mq-leg span{display:inline-flex;align-items:center;gap:6px}
-.mq-leg i{width:14px;height:14px;border-radius:4px;border:1.5px solid #E0CCD8;display:inline-block}
-.mq-btn{min-height:50px;padding:0 24px;border-radius:12px;border:0;background:#B0006D;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.mq-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.mq-btn{min-height:46px;padding:0 20px;border-radius:12px;border:0;background:#B0006D;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .mq-btn:disabled{opacity:.55;cursor:default}
 .mq-btn.o{background:#fff;color:#B0006D;border:1.5px solid #B0006D}
 .mq-btn.d{background:#8E0058}
-.mq-btn.sm{min-height:40px;padding:0 14px;font-size:15px}
+.mq-btn.sm{min-height:38px;padding:0 12px;font-size:14px}
 .mq-btn.mkb{background:#fff;color:#8A4B00;border:1.5px solid #E08A00}
 .mq-btn.mkb.on{background:#FFF3D6}
-.mq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.mq-stat{background:#FDF4F9;border-radius:14px;padding:12px;text-align:center;font-size:14px;color:#4B3A45}
-.mq-stat b{display:block;font-size:24px;color:#8A0053}
-.mq-err{background:#FCE8E6;color:#8C1D18;border-radius:12px;padding:12px 14px;margin:10px 0}
-.mq-warn{background:#FFF3D6;color:#7A4300;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
-.mq-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
-.mq-chip{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #E0CCD8;background:#fff;font:inherit;font-size:15px;font-weight:600;color:#4B3A45;cursor:pointer}
+.mq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.mq-stat{background:#FDF4F9;border-radius:12px;padding:8px 6px;text-align:center;font-size:12.5px;line-height:1.3;color:#4B3A45}
+.mq-stat b{display:block;font-size:19px;color:#8A0053;line-height:1.25}
+.mq-err{background:#FCE8E6;color:#8C1D18;border-radius:12px;padding:10px 14px;margin:10px 0}
+.mq-warn{background:#FFF3D6;color:#7A4300;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+.mq-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.mq-chip{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid #E0CCD8;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#4B3A45;cursor:pointer}
 .mq-chip.on{background:#B0006D;border-color:#B0006D;color:#fff}
-.mq-hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
-.mq-ring{position:relative;width:132px;height:132px;flex:0 0 132px}
-.mq-ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;color:#8A0053;line-height:1.1}
-.mq-ring b small{font-size:12px;font-weight:500;color:#6B5863}
-.mq-sb{margin-bottom:12px}
-.mq-sb .t{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-bottom:4px}
-.mq-sb .tr{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#F1E6ED}
+.mq-hero{display:flex;gap:14px;align-items:center}
+.mq-ring{position:relative;width:78px;height:78px;flex:0 0 78px}
+.mq-ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;color:#8A0053;line-height:1.1}
+.mq-ring b small{font-size:10px;font-weight:500;color:#6B5863}
+.mq-sb{margin-bottom:10px}
+.mq-sb .t{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:3px}
+.mq-sb .tr{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#F1E6ED}
 .mq-sb .tr i{display:block;height:100%}
 .mq-tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:#FBE4F1;color:#8A0053}
 .mq-ld{display:inline-block;width:18px;height:18px;border:3px solid #F1D5E5;border-top-color:#B0006D;border-radius:50%;animation:mqs .8s linear infinite;vertical-align:-4px;margin-right:8px}
 @keyframes mqs{to{transform:rotate(360deg)}}
-.mq-sv{font-size:13px;color:#6B5863}
+.mq-sv{font-size:12px;color:#6B5863}
 .mq-sv.bad{color:#B3261E;font-weight:600}
-.mq-q{animation:mqf .18s ease-out}
-@keyframes mqf{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media(max-width:560px){.mq-timer{font-size:22px}.mq-btn{padding:0 16px;font-size:16px}.mq-bar{top:64px}}
+@media(max-width:560px){.mq-bar{top:64px}.mq-btn{padding:0 16px}.mq-qt{font-size:16.5px}}
 @media print{.mq-btn,.mq-chips{display:none!important}}
 `;
 
@@ -83,12 +83,12 @@ const mmss = (ms: number) => {
 const readLocal = (): Local[] => { try { const v = JSON.parse(lsGet("bnj_mcq_history") || "[]"); return Array.isArray(v) ? v.filter((x) => x && x.id && x.token) : []; } catch { return []; } };
 
 function Ring({ pct }: { pct: number }) {
-  const r = 56, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct || 0));
+  const r = 32, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct || 0));
   return (
     <div className="mq-ring">
-      <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
-        <circle cx="66" cy="66" r={r} fill="none" stroke="#F1E6ED" strokeWidth="12" />
-        <circle cx="66" cy="66" r={r} fill="none" stroke="#B0006D" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(c * p) / 100} ${c}`} transform="rotate(-90 66 66)" />
+      <svg width="78" height="78" viewBox="0 0 78 78" aria-hidden="true">
+        <circle cx="39" cy="39" r={r} fill="none" stroke="#F1E6ED" strokeWidth="8" />
+        <circle cx="39" cy="39" r={r} fill="none" stroke="#B0006D" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(c * p) / 100} ${c}`} transform="rotate(-90 39 39)" />
       </svg>
       <b>{bn(p)}%<small>শতকরা</small></b>
     </div>
@@ -106,7 +106,6 @@ export default function ExamClient() {
   const [ses, setSes] = useState<Session | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [marked, setMarked] = useState<number[]>([]);
-  const [idx, setIdx] = useState(0);
   const [left, setLeft] = useState(0);
   const [confirm, setConfirm] = useState(false);
   const [saveSt, setSaveSt] = useState<"saved" | "saving" | "error">("saved");
@@ -143,7 +142,7 @@ export default function ExamClient() {
     sesRef.current = d;
     ansRef.current = d.answers || {};
     markRef.current = Array.isArray(d.marked) ? d.marked : [];
-    setSes(d); setAnswers(d.answers || {}); setMarked(markRef.current); setIdx(0); setConfirm(false); setErr(""); setSaveSt("saved");
+    setSes(d); setAnswers(d.answers || {}); setMarked(markRef.current); setConfirm(false); setErr(""); setSaveSt("saved");
     setLeft(Math.max(0, deadlineMs.current - (Date.now() + offset.current)));
     lsSet("bnj_mcq_active", JSON.stringify({ id: d.attempt_id, token: d.token }));
     setView("exam");
@@ -257,22 +256,6 @@ export default function ExamClient() {
     // eslint-disable-next-line
   }, [view]);
 
-  useEffect(() => {
-    if (view !== "exam" || !ses) return;
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (confirm || (t && /INPUT|TEXTAREA|SELECT/.test(t.tagName))) return;
-      const q = ses.questions[idx];
-      if (e.key === "ArrowRight") setIdx((i) => Math.min(ses.questions.length - 1, i + 1));
-      else if (e.key === "ArrowLeft") setIdx((i) => Math.max(0, i - 1));
-      else if (/^[1-4]$/.test(e.key)) pick(q.id, KEYS[Number(e.key) - 1]);
-      else if (/^[a-dA-D]$/.test(e.key)) pick(q.id, e.key.toUpperCase());
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line
-  }, [view, ses, idx, confirm]);
-
   async function openHist(h: Hist) {
     const it = readLocal().find((x) => x.id === h.attempt_id);
     if (!it) return;
@@ -289,7 +272,7 @@ export default function ExamClient() {
     setBusy(false);
   }
 
-  const wrap = (c: React.ReactNode) => (<><style>{CSS}</style>{c}</>);
+  const wrap = (c: React.ReactNode) => (<div className="mq-root"><link href={FONT} rel="stylesheet" /><style>{CSS}</style>{c}</div>);
 
   if (view === "loading") return wrap(<div className="panel" style={{ textAlign: "center", color: "#6B5863" }}><span className="mq-ld" />লোড হচ্ছে...</div>);
 
@@ -363,63 +346,53 @@ export default function ExamClient() {
   }
 
   if (view === "exam" && ses) {
-    const q = ses.questions[idx];
     const total = ses.questions.length;
     const done = ses.questions.filter((x) => answers[String(x.id)]).length;
     const mkN = ses.questions.filter((x) => marked.includes(x.id)).length;
-    const cur = answers[String(q.id)];
-    const isMk = marked.includes(q.id);
     return wrap(
       <>
         <div className="mq-bar">
-          <div style={{ fontSize: 14, lineHeight: 1.4 }}><b>{ses.exam.title}</b><br />উত্তর দিয়েছেন {bn(done)} · বাকি {bn(total - done)}{mkN > 0 ? ` · চিহ্নিত ${bn(mkN)}` : ""}</div>
+          <div className="ti"><b>{ses.exam.title}</b><br />উত্তর {bn(done)}/{bn(total)}{mkN > 0 ? ` · চিহ্নিত ${bn(mkN)}` : ""} · <span className={saveSt === "error" ? "mq-sv bad" : "mq-sv"}>{saveSt === "saving" ? "সংরক্ষণ হচ্ছে..." : saveSt === "error" ? "সংরক্ষণ হয়নি, আবার চেষ্টা করছি" : "✓ সংরক্ষিত"}</span></div>
           <div className={left < 60000 ? "mq-timer low" : "mq-timer"} role="timer" aria-label="বাকি সময়">{mmss(left)}</div>
           <div className="mq-prog"><i style={{ width: `${(done / total) * 100}%` }} /></div>
         </div>
-        {left < 300000 && left > 0 && <div className="mq-warn">সময় প্রায় শেষ! সময় শেষ হলে আপনার উত্তর নিজে থেকে জমা হয়ে যাবে।</div>}
-        <div className="panel mq-q" key={q.id} style={{ marginTop: 14 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 6 }}>
-            <p style={{ margin: 0, color: "#6B5863", fontSize: 14 }}>প্রশ্ন {bn(idx + 1)} / {bn(total)} · {bn(q.marks)} নম্বর{q.subject ? ` · ${q.subject}` : ""}</p>
-            <span className={saveSt === "error" ? "mq-sv bad" : "mq-sv"}>{saveSt === "saving" ? "সংরক্ষণ হচ্ছে..." : saveSt === "error" ? "সংরক্ষণ হয়নি, আবার চেষ্টা করছি" : "✓ সংরক্ষিত"}</span>
-          </div>
-          <p style={{ margin: "0 0 16px", fontSize: 20, lineHeight: 1.6, fontWeight: 600, whiteSpace: "pre-wrap" }}>{q.question}</p>
-          {KEYS.map((k) => (
-            <button key={k} aria-pressed={cur === k} className={cur === k ? "mq-opt on" : "mq-opt"} onClick={() => pick(q.id, k)}>
-              <span className="mq-key">{cur === k ? "✓" : k}</span><span style={{ flex: 1 }}>{(q as any)[k.toLowerCase()]}</span>
-            </button>
-          ))}
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
-            <button className={isMk ? "mq-btn sm mkb on" : "mq-btn sm mkb"} onClick={() => toggleMark(q.id)}>{isMk ? "★ চিহ্ন তুলুন" : "☆ পরে দেখব"}</button>
-            {cur && <button className="mq-btn sm o" onClick={() => clearAns(q.id)}>উত্তর মুছুন</button>}
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginTop: 8 }}>
-            <button className="mq-btn o" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>← আগের</button>
-            {idx < total - 1 ? <button className="mq-btn" onClick={() => setIdx(idx + 1)}>পরের →</button> : <button className="mq-btn d" onClick={() => setConfirm(true)}>জমা দিন</button>}
-          </div>
-        </div>
-        <div className="panel" style={{ marginTop: 14 }}>
-          <p style={{ margin: "0 0 10px", fontWeight: 600 }}>প্রশ্নের তালিকা</p>
-          <div className="mq-leg"><span><i style={{ background: "#B0006D", borderColor: "#B0006D" }} />উত্তর দেওয়া</span><span><i />বাকি</span><span><i style={{ borderColor: "#E08A00", background: "#FFC21A" }} />পরে দেখব</span></div>
-          <div className="mq-pal">
-            {ses.questions.map((x, i) => (
-              <button key={x.id} aria-label={`প্রশ্ন ${i + 1}`} className={`mq-n${answers[String(x.id)] ? " ans" : ""}${marked.includes(x.id) ? " mk" : ""}${i === idx ? " cur" : ""}`} onClick={() => { setIdx(i); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{bn(i + 1)}</button>
-            ))}
-          </div>
-          <button className="mq-btn d" style={{ marginTop: 16, width: "100%" }} onClick={() => setConfirm(true)}>পরীক্ষা জমা দিন</button>
-        </div>
+        {left < 300000 && left > 0 && <div className="mq-warn">সময় প্রায় শেষ! সময় শেষ হলে উত্তর নিজে থেকে জমা হবে।</div>}
+        {ses.questions.map((q, i) => {
+          const cur = answers[String(q.id)];
+          const isMk = marked.includes(q.id);
+          return (
+            <div key={q.id} id={`q${i + 1}`} className={isMk ? "mq-qc mk" : "mq-qc"}>
+              <div className="mq-qh">
+                <span className="mq-qn">{bn(i + 1)}</span>
+                <p className="mq-qt">{q.question}</p>
+              </div>
+              {KEYS.map((k) => (
+                <button key={k} aria-pressed={cur === k} className={cur === k ? "mq-opt on" : "mq-opt"} onClick={() => pick(q.id, k)}>
+                  <span className="mq-key">{cur === k ? "✓" : k}</span><span style={{ flex: 1 }}>{(q as any)[k.toLowerCase()]}</span>
+                </button>
+              ))}
+              <div className="mq-acts">
+                <button className={isMk ? "mq-btn sm mkb on" : "mq-btn sm mkb"} onClick={() => toggleMark(q.id)}>{isMk ? "★ চিহ্ন তুলুন" : "☆ পরে দেখব"}</button>
+                {cur && <button className="mq-btn sm o" onClick={() => clearAns(q.id)}>উত্তর মুছুন</button>}
+                <span className="mq-sv" style={{ marginLeft: "auto", alignSelf: "center" }}>{bn(q.marks)} নম্বর</span>
+              </div>
+            </div>
+          );
+        })}
         {err && <div className="mq-err">{err}</div>}
+        <button className="mq-btn d" style={{ marginTop: 14, width: "100%" }} onClick={() => setConfirm(true)}>পরীক্ষা জমা দিন</button>
         {confirm && (
-          <div role="dialog" aria-modal="true" style={{ position: "fixed", inset: 0, background: "rgba(42,30,39,.55)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+          <div role="dialog" aria-modal="true" style={{ position: "fixed", inset: 0, background: "rgba(42,30,39,.55)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
             <div className="panel" style={{ maxWidth: 440, width: "100%", maxHeight: "90vh", overflow: "auto" }}>
-              <h3 style={{ margin: "0 0 10px", fontSize: 21 }}>জমা দিতে চান?</h3>
-              <div className="mq-grid" style={{ marginBottom: 12 }}>
+              <h3 style={{ margin: "0 0 10px", fontSize: 20 }}>জমা দিতে চান?</h3>
+              <div className="mq-grid" style={{ marginBottom: 10 }}>
                 <div className="mq-stat"><b>{bn(done)}</b>উত্তর দিয়েছেন</div>
                 <div className="mq-stat"><b style={{ color: total - done > 0 ? "#B3261E" : undefined }}>{bn(total - done)}</b>বাকি</div>
                 <div className="mq-stat"><b>{bn(mkN)}</b>চিহ্নিত</div>
               </div>
               {total - done > 0 && <div className="mq-warn">{bn(total - done)}টি প্রশ্নের উত্তর দেওয়া হয়নি।</div>}
               {mkN > 0 && <div className="mq-warn">{bn(mkN)}টি প্রশ্নে "পরে দেখব" চিহ্ন আছে।</div>}
-              <p style={{ margin: "0 0 14px", lineHeight: 1.7 }}>বাকি সময়: <b>{mmss(left)}</b>। জমা দেওয়ার পর আর বদলানো যাবে না।</p>
+              <p style={{ margin: "0 0 12px", lineHeight: 1.6 }}>বাকি সময়: <b>{mmss(left)}</b>। জমা দেওয়ার পর আর বদলানো যাবে না।</p>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 <button className="mq-btn d" disabled={busy} onClick={submit}>{busy ? "জমা হচ্ছে..." : "হ্যাঁ, জমা দিন"}</button>
                 <button className="mq-btn o" disabled={busy} onClick={() => setConfirm(false)}>না, ফিরে যান</button>
@@ -439,33 +412,35 @@ export default function ExamClient() {
         <div className="panel">
           <div className="mq-hero">
             <Ring pct={r.percentage} />
-            <div style={{ flex: 1, minWidth: 220 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <span className="mq-tag">{TYPE_LABEL[r.exam_type] || "পরীক্ষা"}</span>
-              <h2 style={{ margin: "6px 0 2px", fontSize: 22 }}>{r.exam_title}</h2>
-              <p style={{ margin: "0 0 10px", color: "#6B5863" }}>{r.candidate_name} · জমা: {fmtDT(r.submitted_at)}</p>
-              <div style={{ fontSize: 30, fontWeight: 700, color: "#8A0053", lineHeight: 1.1 }}>{bn(r.obtained_marks)} <span style={{ fontSize: 18, color: "#6B5863", fontWeight: 500 }}>/ {bn(r.total_marks)} নম্বর</span></div>
-              {r.passed !== null && <div style={{ display: "inline-block", marginTop: 10, padding: "6px 14px", borderRadius: 999, fontWeight: 700, background: r.passed ? "#E3F5E9" : "#FCE8E6", color: r.passed ? "#1B7F3B" : "#8C1D18" }}>{r.passed ? "উত্তীর্ণ" : "অনুত্তীর্ণ"}{r.pass_marks !== null ? ` (পাস নম্বর ${bn(r.pass_marks)})` : ""}</div>}
+              <h2 style={{ margin: "4px 0 0", fontSize: 18, lineHeight: 1.35 }}>{r.exam_title}</h2>
+              <p style={{ margin: "2px 0 0", color: "#6B5863", fontSize: 13, lineHeight: 1.4 }}>{r.candidate_name} · জমা: {fmtDT(r.submitted_at)}</p>
             </div>
           </div>
-          <div className="mq-grid" style={{ marginTop: 18 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", margin: "10px 0" }}>
+            <span style={{ fontSize: 24, fontWeight: 700, color: "#8A0053", lineHeight: 1.1 }}>{bn(r.obtained_marks)} <span style={{ fontSize: 14, color: "#6B5863", fontWeight: 500 }}>/ {bn(r.total_marks)} নম্বর</span></span>
+            {r.passed !== null && <span style={{ padding: "3px 12px", borderRadius: 999, fontWeight: 700, fontSize: 14, background: r.passed ? "#E3F5E9" : "#FCE8E6", color: r.passed ? "#1B7F3B" : "#8C1D18" }}>{r.passed ? "উত্তীর্ণ" : "অনুত্তীর্ণ"}{r.pass_marks !== null ? ` (পাস ${bn(r.pass_marks)})` : ""}</span>}
+          </div>
+          <div className="mq-grid">
             <div className="mq-stat"><b style={{ color: "#1B7F3B" }}>{bn(r.correct)}</b>সঠিক</div>
             <div className="mq-stat"><b style={{ color: "#B3261E" }}>{bn(r.wrong)}</b>ভুল</div>
             <div className="mq-stat"><b>{bn(r.unanswered)}</b>উত্তর দেননি</div>
             <div className="mq-stat"><b>{bn(r.total_questions)}</b>মোট প্রশ্ন</div>
             {r.negative_marking > 0 && <div className="mq-stat"><b>{bn(r.negative_deducted ?? 0)}</b>নেগেটিভে কাটা</div>}
-            <div className="mq-stat"><b style={{ fontSize: 17 }}>{fmtDur(r.time_taken_seconds)}</b>সময় লেগেছে</div>
+            <div className="mq-stat"><b style={{ fontSize: 14, paddingTop: 3 }}>{fmtDur(r.time_taken_seconds)}</b>সময়</div>
             {r.rank && r.participants ? <div className="mq-stat"><b>{bn(r.rank)}/{bn(r.participants)}</b>অবস্থান</div> : null}
           </div>
-          <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
-            <button className="mq-btn" onClick={() => { setResult(null); loadList(); }}>আরও পরীক্ষা দিন</button>
-            <button className="mq-btn o" onClick={() => window.print()}>প্রিন্ট / PDF</button>
+          <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+            <button className="mq-btn sm" onClick={() => { setResult(null); loadList(); }}>আরও পরীক্ষা দিন</button>
+            <button className="mq-btn sm o" onClick={() => window.print()}>প্রিন্ট / PDF</button>
           </div>
         </div>
         {err && <div className="mq-err">{err}</div>}
 
         {r.breakdown && r.breakdown.length > 0 && (
-          <div className="panel" style={{ marginTop: 14 }}>
-            <h3 style={{ margin: "0 0 12px", fontSize: 21 }}>বিষয়ভিত্তিক বিশ্লেষণ</h3>
+          <div className="panel" style={{ marginTop: 10 }}>
+            <h3 style={{ margin: "0 0 10px", fontSize: 18 }}>বিষয়ভিত্তিক বিশ্লেষণ</h3>
             {r.breakdown.map((b) => {
               const t = b.total || 1;
               const pc = Math.round((b.correct / t) * 100);
@@ -481,8 +456,8 @@ export default function ExamClient() {
         )}
 
         {r.review_available && r.review && (
-          <div className="panel" style={{ marginTop: 14 }}>
-            <h3 style={{ margin: "0 0 12px", fontSize: 21 }}>উত্তর ও ব্যাখ্যা</h3>
+          <div className="panel" style={{ marginTop: 10 }}>
+            <h3 style={{ margin: "0 0 10px", fontSize: 18 }}>উত্তর ও ব্যাখ্যা</h3>
             <div className="mq-chips">
               {([["all", "সব"], ["wrong", "ভুল"], ["none", "উত্তর দেননি"], ["ok", "সঠিক"]] as const).map(([k, l]) => <button key={k} className={rvFilter === k ? "mq-chip on" : "mq-chip"} onClick={() => setRvFilter(k)}>{l}</button>)}
             </div>
@@ -490,11 +465,11 @@ export default function ExamClient() {
             {rv.map((x) => {
               const i = (r.review || []).indexOf(x);
               return (
-                <div key={x.id} style={{ marginBottom: 20 }}>
-                  <p style={{ margin: "0 0 8px", fontWeight: 600, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{bn(i + 1)}. {x.question}</p>
+                <div key={x.id} style={{ marginBottom: 14, paddingBottom: 10, borderBottom: "1px solid #F1E6ED" }}>
+                  <p style={{ margin: "0 0 6px", fontWeight: 600, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{bn(i + 1)}. {x.question}</p>
                   {KEYS.map((k) => {
                     const isC = x.correct === k, isS = x.selected === k;
-                    return <div key={k} className={isC ? "mq-opt ok" : isS ? "mq-opt no" : "mq-opt"} style={{ cursor: "default", minHeight: 0, padding: "10px 14px" }}><span className="mq-key">{k}</span><span style={{ flex: 1 }}>{(x as any)[k.toLowerCase()]}</span>{isC && <b style={{ color: "#1B7F3B" }}>সঠিক</b>}{isS && !isC && <b style={{ color: "#B3261E" }}>আপনার উত্তর</b>}</div>;
+                    return <div key={k} className={isC ? "mq-opt ok" : isS ? "mq-opt no" : "mq-opt"} style={{ cursor: "default", minHeight: 0, padding: "6px 10px", marginBottom: 5, fontSize: 15 }}><span className="mq-key">{k}</span><span style={{ flex: 1 }}>{(x as any)[k.toLowerCase()]}</span>{isC && <b style={{ color: "#1B7F3B" }}>সঠিক</b>}{isS && !isC && <b style={{ color: "#B3261E" }}>আপনার উত্তর</b>}</div>;
                   })}
                   {!x.selected && <p style={{ margin: "2px 0 0", fontSize: 14, color: "#6B5863" }}>আপনি এই প্রশ্নের উত্তর দেননি।</p>}
                   {x.explanation && <p style={{ margin: "4px 0 0", color: "#4B3A45", lineHeight: 1.7, background: "#FDF4F9", padding: "10px 12px", borderRadius: 10 }}>ব্যাখ্যা: {x.explanation}</p>}

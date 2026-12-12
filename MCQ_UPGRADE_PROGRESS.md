@@ -10,3 +10,8 @@
 - Sandbox has no network: `npm install` hangs, so `npm run build` was NOT run here. Typecheck was done with tsc against stub React types (0 errors).
 - Run `supabase/mcq_upgrade.sql` in Supabase SQL Editor, then `npm install && npm run build` locally.
 - SQL could not be executed here (no Postgres); test it on a staging project first.
+
+## Round 2 (UI update) — done
+- Noto Sans Bengali scoped to .mq-root (exam/result pages) and MCQ admin; Hind Siliguri removed from MCQ files.
+- Exam page: all questions in one compact vertical list; palette/prev/next removed; mark/clear/save/timer/submit kept.
+- Result page: compact hero (78px ring), compact stat grid, tighter review. No SQL changes.
