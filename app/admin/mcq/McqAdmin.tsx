@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { sbUrl, sbKey } from "../../lib/supabase";
-import { bn, fmtDT } from "../../lib/mcq";
+import { bn, fmtDT, rpc, errText, TYPE_LABEL } from "../../lib/mcq";
 
-type Exam = { id: number; title: string; subject: string | null; description: string | null; duration_minutes: number; negative_marking: number; pass_marks: number | null; starts_at: string | null; ends_at: string | null; show_answers: string; max_attempts: number | null; access: string; price: number; is_published: boolean };
-type Ques = { id: number; exam_id: number; position: number; question: string; option_a: string; option_b: string; option_c: string; option_d: string; correct: string; explanation: string | null; subject: string | null; difficulty: string; marks: number };
+type Exam = { id: number; title: string; exam_type: string; topic: string | null; subject: string | null; description: string | null; duration_minutes: number; negative_marking: number; pass_marks: number | null; starts_at: string | null; ends_at: string | null; show_answers: string; max_attempts: number | null; access: string; price: number; is_published: boolean };
+type Ques = { id: number; exam_id: number; position: number; question: string; option_a: string; option_b: string; option_c: string; option_d: string; correct: string; explanation: string | null; subject: string | null; topic: string | null; difficulty: string; marks: number };
+type Bank = Omit<Ques, "exam_id" | "position"> & { created_at?: string };
 type Att = { id: string; candidate_name: string; mobile: string; email: string | null; started_at: string; submitted_at: string | null; status: string; total_questions: number | null; correct_count: number | null; wrong_count: number | null; unanswered_count: number | null; total_marks: number | null; obtained_marks: number | null; percentage: number | null; passed: boolean | null };
 
 async function api(path: string, token: string, init: RequestInit = {}) {
@@ -55,16 +56,16 @@ function download(name: string, blob: Blob) {
 const csvCell = (v: unknown) => { const s = v === null || v === undefined ? "" : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const toCSV = (rows: unknown[][]) => "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
 
-const HEAD = ["Question", "Option A", "Option B", "Option C", "Option D", "Correct Answer", "Explanation", "Subject", "Difficulty Level", "Marks"];
+const HEAD = ["Question", "Option A", "Option B", "Option C", "Option D", "Correct Answer", "Explanation", "Subject", "Topic", "Difficulty Level", "Marks"];
 const SAMPLE = [
-  ["মানবদেহের সবচেয়ে বড় অঙ্গ কোনটি?", "হৃদপিণ্ড", "ত্বক", "যকৃৎ", "ফুসফুস", "B", "ত্বক মানবদেহের বৃহত্তম অঙ্গ।", "অ্যানাটমি", "easy", "1"],
-  ["প্রাপ্তবয়স্কের স্বাভাবিক নাড়ির গতি (প্রতি মিনিটে)?", "৪০-৫০", "৬০-১০০", "১২০-১৫০", "১৬০-১৮০", "B", "", "ফিজিওলজি", "medium", "1"],
+  ["মানবদেহের সবচেয়ে বড় অঙ্গ কোনটি?", "হৃদপিণ্ড", "ত্বক", "যকৃৎ", "ফুসফুস", "B", "ত্বক মানবদেহের বৃহত্তম অঙ্গ।", "অ্যানাটমি", "ত্বক", "easy", "1"],
+  ["প্রাপ্তবয়স্কের স্বাভাবিক নাড়ির গতি (প্রতি মিনিটে)?", "৪০-৫০", "৬০-১০০", "১২০-১৫০", "১৬০-১৮০", "B", "", "ফিজিওলজি", "কার্ডিওভাসকুলার", "medium", "1"],
 ];
 const norm = (s: string) => s.toLowerCase().replace(/[\s_\-.:]/g, "");
 const FIELD: Record<string, string[]> = {
   question: ["question", "প্রশ্ন"], a: ["optiona", "a", "ক"], b: ["optionb", "b", "খ"], c: ["optionc", "c", "গ"], d: ["optiond", "d", "ঘ"],
   correct: ["correctanswer", "correct", "answer", "ans", "সঠিকউত্তর", "উত্তর"], explanation: ["explanation", "ব্যাখ্যা"],
-  subject: ["subject", "বিষয়"], difficulty: ["difficultylevel", "difficulty", "level", "কাঠিন্য"], marks: ["marks", "mark", "নম্বর"],
+  subject: ["subject", "বিষয়"], topic: ["topic", "টপিক"], difficulty: ["difficultylevel", "difficulty", "level", "কাঠিন্য"], marks: ["marks", "mark", "নম্বর"],
 };
 const DIFF: Record<string, string> = { easy: "easy", সহজ: "easy", medium: "medium", মাঝারি: "medium", hard: "hard", কঠিন: "hard", "": "medium" };
 const ANS: Record<string, string> = { a: "A", b: "B", c: "C", d: "D", "1": "A", "2": "B", "3": "C", "4": "D", ক: "A", খ: "B", গ: "C", ঘ: "D" };
@@ -95,7 +96,7 @@ function analyze(rows: string[][], existing: Set<string>): { items: PRow[]; fata
     const key = question.toLowerCase().replace(/\s+/g, " ");
     const dup = !!key && (seen.has(key) || existing.has(key));
     if (key) seen.add(key);
-    items.push({ n: i + 2, errs, dup, q: errs.length ? undefined : { question, option_a: g("a"), option_b: g("b"), option_c: g("c"), option_d: g("d"), correct: ans, explanation: g("explanation") || null, subject: g("subject") || null, difficulty: diff, marks: mk } });
+    items.push({ n: i + 2, errs, dup, q: errs.length ? undefined : { question, option_a: g("a"), option_b: g("b"), option_c: g("c"), option_d: g("d"), correct: ans, explanation: g("explanation") || null, subject: g("subject") || null, topic: g("topic") || null, difficulty: diff, marks: mk } });
   });
   return { items };
 }
@@ -132,13 +133,13 @@ const CSS = `
 .ma .it:last-child{border-bottom:0}
 `;
 
-const emptyExam = { title: "", subject: "", description: "", duration_minutes: "30", negative_marking: "0", pass_marks: "", starts_at: "", ends_at: "", show_answers: "after_submit", max_attempts: "1", access: "free", price: "0" };
+const emptyExam = { title: "", exam_type: "model", topic: "", subject: "", description: "", duration_minutes: "30", negative_marking: "0", pass_marks: "", starts_at: "", ends_at: "", show_answers: "after_submit", max_attempts: "1", access: "free", price: "0" };
 const toLocal = (d: string | null) => { if (!d) return ""; const x = new Date(d); const p = (n: number) => String(n).padStart(2, "0"); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}T${p(x.getHours())}:${p(x.getMinutes())}`; };
 
 export default function McqAdmin() {
   const [token, setToken] = useState("");
   const [email, setEmail] = useState(""); const [pw, setPw] = useState("");
-  const [tab, setTab] = useState<"exams" | "questions" | "results">("exams");
+  const [tab, setTab] = useState<"exams" | "questions" | "bank" | "results">("exams");
   const [exams, setExams] = useState<Exam[]>([]);
   const [qc, setQc] = useState<Record<number, number>>({});
   const [toast, setToast] = useState<{ m: string; e?: boolean } | null>(null);
@@ -150,6 +151,11 @@ export default function McqAdmin() {
   const [ques, setQues] = useState<Ques[]>([]);
   const [qf, setQf] = useState<Record<string, string>>({ correct: "A", difficulty: "medium", marks: "1" }); const [qid, setQid] = useState<number | null>(null); const [qOpen, setQOpen] = useState(false);
   const [prev, setPrev] = useState<{ items: PRow[]; fatal?: string; file: string } | null>(null);
+  // bank
+  const [bank, setBank] = useState<Bank[]>([]); const [bf, setBf] = useState<Record<string, string>>({ correct: "A", difficulty: "medium", marks: "1" }); const [bid, setBid] = useState<number | null>(null); const [bOpen, setBOpen] = useState(false);
+  const [bprev, setBprev] = useState<{ items: PRow[]; fatal?: string; file: string } | null>(null);
+  const [bsub, setBsub] = useState(""); const [btop, setBtop] = useState(""); const [bq, setBq] = useState(""); const [pick, setPick] = useState<number[]>([]); const [rcount, setRcount] = useState("10");
+  const [stats, setStats] = useState<any>(null);
   // results
   const [atts, setAtts] = useState<Att[]>([]); const [search, setSearch] = useState(""); const [merit, setMerit] = useState(true);
 
@@ -177,7 +183,7 @@ export default function McqAdmin() {
     if (!curExam) { setAtts([]); return; }
     try { setAtts(await api(`exam_attempts?select=id,candidate_name,mobile,email,started_at,submitted_at,status,total_questions,correct_count,wrong_count,unanswered_count,total_marks,obtained_marks,percentage,passed&exam_id=eq.${curExam}&order=started_at.desc&limit=5000`, token)); } catch { say("ফলাফল লোড হয়নি।", true); }
   }
-  useEffect(() => { if (token && tab === "questions") { setPrev(null); loadQues(); } if (token && tab === "results") loadAtts(); }, [token, tab, curExam]);
+  useEffect(() => { if (token && tab === "questions") { setPrev(null); loadQues(); } if (token && tab === "bank") loadBank(); if (token && tab === "results") { setStats(null); loadAtts(); } }, [token, tab, curExam]);
 
   async function login() {
     setBusy(true);
@@ -194,14 +200,14 @@ export default function McqAdmin() {
   // ---------- exams ----------
   function editExam(x: Exam | null) {
     setEid(x ? x.id : null);
-    setEf(x ? { title: x.title, subject: x.subject || "", description: x.description || "", duration_minutes: String(x.duration_minutes), negative_marking: String(x.negative_marking), pass_marks: x.pass_marks === null ? "" : String(x.pass_marks), starts_at: toLocal(x.starts_at), ends_at: toLocal(x.ends_at), show_answers: x.show_answers, max_attempts: x.max_attempts === null ? "" : String(x.max_attempts), access: x.access, price: String(x.price) } : emptyExam);
+    setEf(x ? { title: x.title, exam_type: x.exam_type || "model", topic: x.topic || "", subject: x.subject || "", description: x.description || "", duration_minutes: String(x.duration_minutes), negative_marking: String(x.negative_marking), pass_marks: x.pass_marks === null ? "" : String(x.pass_marks), starts_at: toLocal(x.starts_at), ends_at: toLocal(x.ends_at), show_answers: x.show_answers, max_attempts: x.max_attempts === null ? "" : String(x.max_attempts), access: x.access, price: String(x.price) } : emptyExam);
     setEOpen(true); window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function saveExam() {
     if (ef.title.trim().length < 3) return say("পরীক্ষার নাম লিখুন (কমপক্ষে ৩ অক্ষর)।", true);
     const dur = Number(ef.duration_minutes); if (!(dur >= 1 && dur <= 600)) return say("সময় ১ থেকে ৬০০ মিনিটের মধ্যে দিন।", true);
     const neg = Number(ef.negative_marking || 0); if (!(neg >= 0 && neg <= 1)) return say("নেগেটিভ মার্কিং ০ থেকে ১ এর মধ্যে দিন।", true);
-    const body = { title: ef.title.trim(), subject: ef.subject.trim() || null, description: ef.description.trim() || null, duration_minutes: dur, negative_marking: neg, pass_marks: ef.pass_marks === "" ? null : Number(ef.pass_marks), starts_at: ef.starts_at ? new Date(ef.starts_at).toISOString() : null, ends_at: ef.ends_at ? new Date(ef.ends_at).toISOString() : null, show_answers: ef.show_answers, max_attempts: ef.max_attempts === "" ? null : Number(ef.max_attempts), access: ef.access, price: Number(ef.price || 0) };
+    const body = { title: ef.title.trim(), exam_type: ef.exam_type || "model", topic: ef.topic.trim() || null, subject: ef.subject.trim() || null, description: ef.description.trim() || null, duration_minutes: dur, negative_marking: neg, pass_marks: ef.pass_marks === "" ? null : Number(ef.pass_marks), starts_at: ef.starts_at ? new Date(ef.starts_at).toISOString() : null, ends_at: ef.ends_at ? new Date(ef.ends_at).toISOString() : null, show_answers: ef.show_answers, max_attempts: ef.max_attempts === "" ? null : Number(ef.max_attempts), access: ef.access, price: Number(ef.price || 0) };
     setBusy(true);
     try {
       if (eid) await api(`exams?id=eq.${eid}`, token, { method: "PATCH", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
@@ -222,7 +228,7 @@ export default function McqAdmin() {
   // ---------- questions ----------
   function editQ(x: Ques | null) {
     setQid(x ? x.id : null);
-    setQf(x ? { question: x.question, option_a: x.option_a, option_b: x.option_b, option_c: x.option_c, option_d: x.option_d, correct: x.correct, explanation: x.explanation || "", subject: x.subject || "", difficulty: x.difficulty, marks: String(x.marks) } : { correct: "A", difficulty: "medium", marks: "1" });
+    setQf(x ? { question: x.question, option_a: x.option_a, option_b: x.option_b, option_c: x.option_c, option_d: x.option_d, correct: x.correct, explanation: x.explanation || "", subject: x.subject || "", topic: x.topic || "", difficulty: x.difficulty, marks: String(x.marks) } : { correct: "A", difficulty: "medium", marks: "1" });
     setQOpen(true); window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function saveQ() {
@@ -230,7 +236,7 @@ export default function McqAdmin() {
     const g = (k: string) => (qf[k] || "").trim();
     if (g("question").length < 3 || !g("option_a") || !g("option_b") || !g("option_c") || !g("option_d")) return say("প্রশ্ন ও চারটি অপশন লিখুন।", true);
     const mk = Number(g("marks") || 1); if (!(mk > 0)) return say("নম্বর সঠিক নয়।", true);
-    const body = { question: g("question"), option_a: g("option_a"), option_b: g("option_b"), option_c: g("option_c"), option_d: g("option_d"), correct: g("correct") || "A", explanation: g("explanation") || null, subject: g("subject") || null, difficulty: g("difficulty") || "medium", marks: mk };
+    const body = { question: g("question"), option_a: g("option_a"), option_b: g("option_b"), option_c: g("option_c"), option_d: g("option_d"), correct: g("correct") || "A", explanation: g("explanation") || null, subject: g("subject") || null, topic: g("topic") || null, difficulty: g("difficulty") || "medium", marks: mk };
     setBusy(true);
     try {
       if (qid) await api(`exam_questions?id=eq.${qid}`, token, { method: "PATCH", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
@@ -242,6 +248,80 @@ export default function McqAdmin() {
   async function delQ(x: Ques) {
     if (!window.confirm("এই প্রশ্নটি মুছবেন?")) return;
     try { await api(`exam_questions?id=eq.${x.id}`, token, { method: "DELETE" }); await loadQues(); loadExams(); } catch { say("মুছা যায়নি।", true); }
+  }
+
+
+  // ---------- question bank ----------
+  async function loadBank() {
+    try { setBank(await api("question_bank?select=*&order=id.desc&limit=5000", token)); } catch { say("প্রশ্নব্যাংক লোড হয়নি। mcq_upgrade.sql চালানো হয়েছে কি?", true); }
+  }
+  function editB(x: Bank | null) {
+    setBid(x ? x.id : null);
+    setBf(x ? { question: x.question, option_a: x.option_a, option_b: x.option_b, option_c: x.option_c, option_d: x.option_d, correct: x.correct, explanation: x.explanation || "", subject: x.subject || "", topic: x.topic || "", difficulty: x.difficulty, marks: String(x.marks) } : { correct: "A", difficulty: "medium", marks: "1" });
+    setBOpen(true); window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  async function saveB() {
+    const g = (k: string) => (bf[k] || "").trim();
+    if (g("question").length < 3 || !g("option_a") || !g("option_b") || !g("option_c") || !g("option_d")) return say("প্রশ্ন ও চারটি অপশন লিখুন।", true);
+    const mk = Number(g("marks") || 1); if (!(mk > 0)) return say("নম্বর সঠিক নয়।", true);
+    const body = { question: g("question"), option_a: g("option_a"), option_b: g("option_b"), option_c: g("option_c"), option_d: g("option_d"), correct: g("correct") || "A", explanation: g("explanation") || null, subject: g("subject") || null, topic: g("topic") || null, difficulty: g("difficulty") || "medium", marks: mk };
+    setBusy(true);
+    try {
+      if (bid) await api(`question_bank?id=eq.${bid}`, token, { method: "PATCH", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
+      else await api("question_bank", token, { method: "POST", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
+      say("সংরক্ষণ হয়েছে।"); setBOpen(false); setBid(null); await loadBank();
+    } catch { say("সংরক্ষণ করা যায়নি।", true); }
+    setBusy(false);
+  }
+  async function delB(x: Bank) {
+    if (!window.confirm("ব্যাংক থেকে এই প্রশ্নটি মুছবেন? (যেসব পরীক্ষায় আগে যোগ হয়েছে সেখানে থেকে যাবে)")) return;
+    try { await api(`question_bank?id=eq.${x.id}`, token, { method: "DELETE" }); setPick((p) => p.filter((i) => i !== x.id)); await loadBank(); } catch { say("মুছা যায়নি।", true); }
+  }
+  async function onBankFile(f: File | undefined) {
+    if (!f) return;
+    setBusy(true); setBprev(null);
+    try {
+      let rows: string[][];
+      if (/\.(xlsx|xls)$/i.test(f.name)) {
+        const X = await loadXLSX();
+        const wb = X.read(await f.arrayBuffer(), { type: "array" });
+        rows = (X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false }) as any[][]).map((r) => r.map((c) => String(c ?? "")));
+        rows = rows.filter((r) => r.some((x) => x.trim() !== ""));
+      } else rows = parseCSV(await f.text());
+      const ex = new Set(bank.map((x) => x.question.toLowerCase().replace(/\s+/g, " ")));
+      setBprev({ ...analyze(rows, ex), file: f.name });
+    } catch { say("ফাইল পড়া যায়নি। CSV বা XLSX ফাইল দিন।", true); }
+    setBusy(false);
+  }
+  async function confirmBankImport() {
+    if (!bprev) return;
+    const ok = bprev.items.filter((x) => x.q && !x.dup);
+    if (!ok.length) return say("যোগ করার মতো বৈধ প্রশ্ন নেই।", true);
+    setBusy(true);
+    try {
+      for (let i = 0; i < ok.length; i += 200) await api("question_bank", token, { method: "POST", body: JSON.stringify(ok.slice(i, i + 200).map((x) => x.q!)), headers: { Prefer: "return=minimal" } });
+      say(`${bn(ok.length)}টি প্রশ্ন ব্যাংকে যোগ হয়েছে।`); setBprev(null); await loadBank();
+    } catch { say("আমদানি মাঝপথে থেমেছে। তালিকা দেখে আবার চেষ্টা করুন।", true); await loadBank(); }
+    setBusy(false);
+  }
+  const bankList = bank.filter((x) => (!bsub || x.subject === bsub) && (!btop || x.topic === btop) && (!bq.trim() || x.question.toLowerCase().includes(bq.trim().toLowerCase())));
+  const bankSubs = Array.from(new Set(bank.map((x) => x.subject).filter(Boolean) as string[])).sort();
+  const bankTops = Array.from(new Set(bank.filter((x) => !bsub || x.subject === bsub).map((x) => x.topic).filter(Boolean) as string[])).sort();
+  async function addToExam(mode: "picked" | "random") {
+    if (!curExam) return say("আগে কোন পরীক্ষায় যোগ করবেন তা বেছে নিন।", true);
+    if (mode === "picked" && !pick.length) return say("কোনো প্রশ্ন টিক দেওয়া হয়নি।", true);
+    setBusy(true);
+    try {
+      const n = await rpc<number>("admin_add_bank_questions", mode === "picked" ? { p_exam: curExam, p_ids: pick } : { p_exam: curExam, p_subject: bsub || null, p_topic: btop || null, p_count: Math.max(1, Number(rcount) || 10) }, token);
+      say(`${bn(n)}টি প্রশ্ন পরীক্ষায় যোগ হয়েছে।`); setPick([]); loadExams();
+    } catch (e) { say(errText(e) === "সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।" ? "যোগ করা যায়নি। mcq_upgrade.sql চালানো হয়েছে কি?" : errText(e), true); }
+    setBusy(false);
+  }
+
+  // ---------- stats ----------
+  async function loadStats() {
+    if (!curExam) return;
+    try { setStats(await rpc<any>("admin_exam_stats", { p_exam: curExam }, token)); } catch { say("পরিসংখ্যান লোড হয়নি।", true); }
   }
 
   async function onFile(f: File | undefined) {
@@ -329,14 +409,14 @@ export default function McqAdmin() {
         <div className="row"><a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B", display: "inline-flex", alignItems: "center" }} href="/admin">কনটেন্ট প্যানেল</a><button className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} onClick={() => logout()}>লগআউট</button></div></div></div>
       <div className="c">
         <div className="row" style={{ marginBottom: 14 }}>
-          {([["exams", "পরীক্ষা"], ["questions", "প্রশ্ন"], ["results", "ফলাফল ও মেধা তালিকা"]] as const).map(([k, l]) => <button key={k} className={tab === k ? "gb on" : "gb"} onClick={() => setTab(k)}>{l}</button>)}
+          {([["exams", "পরীক্ষা"], ["questions", "প্রশ্ন"], ["bank", "প্রশ্নব্যাংক"], ["results", "ফলাফল ও মেধা তালিকা"]] as const).map(([k, l]) => <button key={k} className={tab === k ? "gb on" : "gb"} onClick={() => setTab(k)}>{l}</button>)}
         </div>
 
         {tab === "exams" && (<>
           <button className="pb" style={{ marginBottom: 14 }} onClick={() => editExam(null)}>+ নতুন পরীক্ষা</button>
           {eOpen && <div className="card"><h2>{eid ? "পরীক্ষা সম্পাদনা" : "নতুন পরীক্ষা"}</h2>
             <div className="fg">
-              {F("title", "পরীক্ষার নাম *", { full: true })}{F("subject", "বিষয়")}{F("duration_minutes", "সময় (মিনিট) *", { t: "number" })}
+              {F("title", "পরীক্ষার নাম *", { full: true })}<label className="f"><span>পরীক্ষার ধরন *</span><select className="inp" value={ef.exam_type} onChange={(e) => setEf({ ...ef, exam_type: e.target.value })}><option value="subject">বিষয়ভিত্তিক পরীক্ষা</option><option value="topic">টপিকভিত্তিক প্র্যাকটিস</option><option value="model">ফুল মডেল টেস্ট</option></select></label>{F("subject", "বিষয়", { hint: ef.exam_type === "model" ? "মডেল টেস্টে একাধিক বিষয়ের প্রশ্ন থাকতে পারে; ফাঁকা রাখতে পারেন" : "" })}{ef.exam_type === "topic" && F("topic", "টপিক")}{F("duration_minutes", "সময় (মিনিট) *", { t: "number" })}
               {F("description", "সংক্ষিপ্ত বিবরণ", { area: true })}
               {F("negative_marking", "নেগেটিভ মার্কিং", { t: "number", hint: "প্রতি ভুল উত্তরে প্রশ্নের নম্বরের কত অংশ কাটা যাবে। ০ = কাটা নেই, ০.২৫ = এক-চতুর্থাংশ" })}
               {F("pass_marks", "পাস নম্বর (ঐচ্ছিক)", { t: "number" })}
@@ -350,7 +430,7 @@ export default function McqAdmin() {
           <div className="card"><h2>সব পরীক্ষা ({bn(exams.length)})</h2>
             {exams.map((x) => <div key={x.id} className="it">
               <div style={{ fontWeight: 700, fontSize: 17 }}>{x.title}</div>
-              <div className="mut" style={{ margin: "3px 0 8px" }}><span className={x.is_published ? "bd on" : "bd"}>{x.is_published ? "প্রকাশিত" : "লুকানো"}</span> {bn(qc[x.id] ?? 0)}টি প্রশ্ন · {bn(x.duration_minutes)} মিনিট{x.negative_marking > 0 ? ` · নেগেটিভ ${bn(x.negative_marking)}` : ""}{x.ends_at ? ` · শেষ ${fmtDT(x.ends_at)}` : ""}</div>
+              <div className="mut" style={{ margin: "3px 0 8px" }}><span className="bd warn">{TYPE_LABEL[x.exam_type] || "পরীক্ষা"}</span> <span className={x.is_published ? "bd on" : "bd"}>{x.is_published ? "প্রকাশিত" : "লুকানো"}</span> {bn(qc[x.id] ?? 0)}টি প্রশ্ন · {bn(x.duration_minutes)} মিনিট{x.negative_marking > 0 ? ` · নেগেটিভ ${bn(x.negative_marking)}` : ""}{x.subject ? ` · ${x.subject}` : ""}{x.topic ? ` › ${x.topic}` : ""}{x.ends_at ? ` · শেষ ${fmtDT(x.ends_at)}` : ""}</div>
               <div className="row"><button className="gb" onClick={() => editExam(x)}>সম্পাদনা</button><button className="gb" onClick={() => { setCurExam(x.id); setTab("questions"); }}>প্রশ্ন</button><button className="gb" onClick={() => { setCurExam(x.id); setTab("results"); }}>ফলাফল</button><button className="gb" onClick={() => toggleExam(x)}>{x.is_published ? "লুকান" : "প্রকাশ করুন"}</button><button className="gb r" onClick={() => delExam(x)}>মুছুন</button></div></div>)}
             {exams.length === 0 && <p className="mut">এখনো কোনো পরীক্ষা নেই। "+ নতুন পরীক্ষা" চাপুন।</p>}</div>
         </>)}
@@ -363,11 +443,11 @@ export default function McqAdmin() {
               {Q("question", "প্রশ্ন *", true)}{Q("option_a", "অপশন A *")}{Q("option_b", "অপশন B *")}{Q("option_c", "অপশন C *")}{Q("option_d", "অপশন D *")}
               <label className="f"><span>সঠিক উত্তর *</span><select className="inp" value={qf.correct} onChange={(e) => setQf({ ...qf, correct: e.target.value })}>{["A", "B", "C", "D"].map((k) => <option key={k}>{k}</option>)}</select></label>
               <label className="f"><span>কঠিনতা</span><select className="inp" value={qf.difficulty} onChange={(e) => setQf({ ...qf, difficulty: e.target.value })}><option value="easy">সহজ</option><option value="medium">মাঝারি</option><option value="hard">কঠিন</option></select></label>
-              {Q("subject", "বিষয়")}{Q("marks", "নম্বর")}{Q("explanation", "ব্যাখ্যা", true)}</div>
+              {Q("subject", "বিষয়")}{Q("topic", "টপিক")}{Q("marks", "নম্বর")}{Q("explanation", "ব্যাখ্যা", true)}</div>
               <div className="row"><button className="pb" disabled={busy} onClick={saveQ}>{busy ? "..." : "সংরক্ষণ করুন"}</button><button className="gb" onClick={() => setQOpen(false)}>বাতিল</button></div></div>}
 
             <div className="card"><h2>CSV / Excel থেকে অনেক প্রশ্ন একসাথে যোগ</h2>
-              <p className="mut" style={{ margin: "0 0 10px" }}>কলাম: Question, Option A–D, Correct Answer (A/B/C/D), Explanation, Subject, Difficulty Level (easy/medium/hard), Marks (ঐচ্ছিক)। ফাইল বেছে নিলে আগে প্রিভিউ দেখাবে, আপনি নিশ্চিত না করলে কিছু সংরক্ষণ হবে না।</p>
+              <p className="mut" style={{ margin: "0 0 10px" }}>কলাম: Question, Option A–D, Correct Answer (A/B/C/D), Explanation, Subject, Topic, Difficulty Level (easy/medium/hard), Marks (ঐচ্ছিক)। ফাইল বেছে নিলে আগে প্রিভিউ দেখাবে, আপনি নিশ্চিত না করলে কিছু সংরক্ষণ হবে না।</p>
               <div className="row" style={{ marginBottom: 10 }}><button className="gb" onClick={tplCSV}>CSV টেমপ্লেট</button><button className="gb" onClick={tplXLSX}>Excel টেমপ্লেট</button></div>
               <input className="inp" style={{ paddingTop: 9 }} type="file" accept=".csv,.xlsx,.xls,text/csv" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
               {prev && <div style={{ marginTop: 12 }}>
@@ -384,10 +464,61 @@ export default function McqAdmin() {
 
             <div className="card"><h2>প্রশ্ন ({bn(ques.length)})</h2>
               {ques.map((x, i) => <div key={x.id} className="it"><div style={{ fontWeight: 600 }}>{bn(i + 1)}. {x.question}</div>
-                <div className="mut" style={{ margin: "3px 0 8px" }}>উত্তর: {x.correct} · {bn(x.marks)} নম্বর{x.subject ? ` · ${x.subject}` : ""}</div>
+                <div className="mut" style={{ margin: "3px 0 8px" }}>উত্তর: {x.correct} · {bn(x.marks)} নম্বর{x.subject ? ` · ${x.subject}` : ""}{x.topic ? ` › ${x.topic}` : ""}</div>
                 <div className="row"><button className="gb" onClick={() => editQ(x)}>সম্পাদনা</button><button className="gb r" onClick={() => delQ(x)}>মুছুন</button></div></div>)}
               {ques.length === 0 && <p className="mut">এখনো কোনো প্রশ্ন নেই।</p>}</div>
           </>)}
+        </>)}
+
+
+        {tab === "bank" && (<>
+          <div className="row" style={{ marginBottom: 14 }}><button className="pb" onClick={() => editB(null)}>+ ব্যাংকে প্রশ্ন যোগ</button></div>
+          {bOpen && <div className="card"><h2>{bid ? "ব্যাংকের প্রশ্ন সম্পাদনা" : "ব্যাংকে নতুন প্রশ্ন"}</h2><div className="fg">
+            {(["question", "option_a", "option_b", "option_c", "option_d"] as const).map((k) => <label key={k} className={k === "question" ? "f full" : "f"}><span>{k === "question" ? "প্রশ্ন *" : `অপশন ${k.slice(-1).toUpperCase()} *`}</span>{k === "question" ? <textarea className="inp" value={bf[k] ?? ""} onChange={(e) => setBf({ ...bf, [k]: e.target.value })} /> : <input className="inp" value={bf[k] ?? ""} onChange={(e) => setBf({ ...bf, [k]: e.target.value })} />}</label>)}
+            <label className="f"><span>সঠিক উত্তর *</span><select className="inp" value={bf.correct} onChange={(e) => setBf({ ...bf, correct: e.target.value })}>{["A", "B", "C", "D"].map((k) => <option key={k}>{k}</option>)}</select></label>
+            <label className="f"><span>কঠিনতা</span><select className="inp" value={bf.difficulty} onChange={(e) => setBf({ ...bf, difficulty: e.target.value })}><option value="easy">সহজ</option><option value="medium">মাঝারি</option><option value="hard">কঠিন</option></select></label>
+            {(["subject", "topic", "marks"] as const).map((k) => <label key={k} className="f"><span>{k === "subject" ? "বিষয়" : k === "topic" ? "টপিক" : "নম্বর"}</span><input className="inp" value={bf[k] ?? ""} onChange={(e) => setBf({ ...bf, [k]: e.target.value })} /></label>)}
+            <label className="f full"><span>ব্যাখ্যা</span><textarea className="inp" value={bf.explanation ?? ""} onChange={(e) => setBf({ ...bf, explanation: e.target.value })} /></label></div>
+            <div className="row"><button className="pb" disabled={busy} onClick={saveB}>{busy ? "..." : "সংরক্ষণ করুন"}</button><button className="gb" onClick={() => setBOpen(false)}>বাতিল</button></div></div>}
+
+          <div className="card"><h2>CSV / Excel থেকে ব্যাংকে একসাথে যোগ</h2>
+            <p className="mut" style={{ margin: "0 0 10px" }}>পরীক্ষার প্রশ্ন আমদানির মতোই একই কলাম ও টেমপ্লেট। প্রিভিউ দেখে নিশ্চিত করলে তবেই সংরক্ষণ হবে।</p>
+            <div className="row" style={{ marginBottom: 10 }}><button className="gb" onClick={tplCSV}>CSV টেমপ্লেট</button><button className="gb" onClick={tplXLSX}>Excel টেমপ্লেট</button></div>
+            <input className="inp" style={{ paddingTop: 9 }} type="file" accept=".csv,.xlsx,.xls,text/csv" onChange={(e) => { onBankFile(e.target.files?.[0]); e.target.value = ""; }} />
+            {bprev && <div style={{ marginTop: 12 }}>
+              {bprev.fatal ? <p style={{ color: "#B3261E" }}>{bprev.fatal}</p> : (() => {
+                const okN = bprev.items.filter((x) => x.q && !x.dup).length, errN = bprev.items.filter((x) => x.errs.length).length, dupN = bprev.items.filter((x) => x.dup && !x.errs.length).length;
+                return (<>
+                  <p style={{ margin: "0 0 8px" }}><b>{bprev.file}</b>: মোট {bn(bprev.items.length)} সারি · <span style={{ color: "#1B7F3B" }}>বৈধ {bn(okN)}</span> · <span style={{ color: "#B3261E" }}>ত্রুটি {bn(errN)}</span> · <span style={{ color: "#8A4B00" }}>ডুপ্লিকেট {bn(dupN)}</span></p>
+                  {bprev.items.filter((x) => x.errs.length || x.dup).slice(0, 40).map((x) => <div key={x.n} className="it" style={{ fontSize: 14 }}>সারি {bn(x.n)}: {x.errs.length ? <span className="bd bad">{x.errs.join(", ")}</span> : <span className="bd warn">ডুপ্লিকেট, বাদ যাবে</span>}</div>)}
+                  <div className="row" style={{ marginTop: 8 }}><button className="pb" disabled={busy || !okN} onClick={confirmBankImport}>{busy ? "যোগ হচ্ছে..." : `${bn(okN)}টি প্রশ্ন ব্যাংকে যোগ করুন`}</button><button className="gb" onClick={() => setBprev(null)}>বাতিল</button></div></>);
+              })()}</div>}
+          </div>
+
+          <div className="card"><h2>পরীক্ষায় যোগ করুন</h2>
+            <label className="f" style={{ marginBottom: 10 }}>কোন পরীক্ষায়?
+              <select className="inp" value={curExam ?? ""} onChange={(e) => setCurExam(Number(e.target.value) || null)}><option value="">— বেছে নিন —</option>{exams.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
+            <div className="row">
+              <button className="pb" disabled={busy || !pick.length || !curExam} onClick={() => addToExam("picked")}>টিক দেওয়া {bn(pick.length)}টি যোগ করুন</button>
+              <input className="inp" style={{ width: 90 }} type="number" min={1} max={500} value={rcount} onChange={(e) => setRcount(e.target.value)} aria-label="র‍্যান্ডম সংখ্যা" />
+              <button className="gb" disabled={busy || !curExam} onClick={() => addToExam("random")}>নিচের ফিল্টার অনুযায়ী র‍্যান্ডম যোগ</button>
+            </div>
+          </div>
+
+          <div className="card"><h2>প্রশ্নব্যাংক ({bn(bankList.length)}/{bn(bank.length)})</h2>
+            <div className="fg" style={{ marginTop: 0 }}>
+              <label className="f">বিষয়<select className="inp" value={bsub} onChange={(e) => { setBsub(e.target.value); setBtop(""); }}><option value="">সব বিষয়</option>{bankSubs.map((x) => <option key={x}>{x}</option>)}</select></label>
+              <label className="f">টপিক<select className="inp" value={btop} onChange={(e) => setBtop(e.target.value)}><option value="">সব টপিক</option>{bankTops.map((x) => <option key={x}>{x}</option>)}</select></label>
+              <input className="inp full" placeholder="প্রশ্নের লেখা দিয়ে খুঁজুন" value={bq} onChange={(e) => setBq(e.target.value)} />
+            </div>
+            <div className="row" style={{ marginBottom: 6 }}><button className="gb" onClick={() => setPick(bankList.slice(0, 500).map((x) => x.id))}>দেখানো সব টিক (সর্বোচ্চ ৫০০)</button><button className="gb" onClick={() => setPick([])}>টিক মুছুন</button></div>
+            {bankList.slice(0, 200).map((x) => <div key={x.id} className="it" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+              <input type="checkbox" style={{ width: 22, height: 22, marginTop: 3 }} checked={pick.includes(x.id)} onChange={() => setPick((p) => (p.includes(x.id) ? p.filter((i) => i !== x.id) : [...p, x.id]))} aria-label="নির্বাচন" />
+              <div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>{x.question}</div>
+                <div className="mut" style={{ margin: "3px 0 8px" }}>উত্তর: {x.correct} · {bn(x.marks)} নম্বর{x.subject ? ` · ${x.subject}` : ""}{x.topic ? ` › ${x.topic}` : ""}</div>
+                <div className="row"><button className="gb" onClick={() => editB(x)}>সম্পাদনা</button><button className="gb r" onClick={() => delB(x)}>মুছুন</button></div></div></div>)}
+            {bankList.length > 200 && <p className="mut">প্রথম ২০০টি দেখানো হচ্ছে। ফিল্টার ব্যবহার করুন।</p>}
+            {bank.length === 0 && <p className="mut">প্রশ্নব্যাংক এখনো ফাঁকা।</p>}</div>
         </>)}
 
         {tab === "results" && (<>
@@ -396,6 +527,12 @@ export default function McqAdmin() {
             <div className="row" style={{ marginBottom: 10 }}>
               <button className={merit ? "gb on" : "gb"} onClick={() => setMerit(true)}>মেধা তালিকা</button><button className={!merit ? "gb on" : "gb"} onClick={() => setMerit(false)}>সব চেষ্টা</button>
               <button className="gb" onClick={exportCSV}>CSV</button><button className="gb" onClick={exportXLSX}>Excel</button></div>
+
+            <div className="row" style={{ margin: "10px 0" }}><button className="gb" onClick={loadStats}>প্রশ্নভিত্তিক পরিসংখ্যান</button></div>
+            {stats && <div style={{ marginBottom: 12 }}>
+              <p className="mut">জমা পড়েছে {bn(stats.submitted)}টি · গড় {stats.average_percentage === null ? "—" : bn(stats.average_percentage) + "%"}</p>
+              {(stats.questions || []).map((q: any, i: number) => { const pc = q.attempted ? Math.round((q.correct / q.attempted) * 100) : null; return <div key={q.id} className="it" style={{ fontSize: 14 }}>{bn(i + 1)}. {q.question} <span className={pc === null ? "bd" : pc < 40 ? "bd bad" : pc < 70 ? "bd warn" : "bd on"}>{pc === null ? "কেউ উত্তর দেয়নি" : `সঠিক ${bn(pc)}% (${bn(q.correct)}/${bn(q.attempted)})`}</span></div>; })}
+            </div>}
             <input className="inp" placeholder="নাম বা মোবাইল দিয়ে খুঁজুন" value={search} onChange={(e) => setSearch(e.target.value)} />
             <p className="mut">{bn(list.length)}জন{merit ? " · নম্বর বেশি, সমান হলে কম সময়ে জমা দেওয়া আগে" : ""}</p>
             {list.map((a, i) => <div key={a.id} className="it"><div className="row" style={{ justifyContent: "space-between" }}>

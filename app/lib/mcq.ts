@@ -28,6 +28,7 @@ const ERR: Record<string, string> = {
   busy: "এখন অনেক চাপ। এক মিনিট পরে আবার চেষ্টা করুন।",
   not_found: "পরীক্ষার তথ্য পাওয়া যায়নি।",
   in_progress: "পরীক্ষা এখনো চলছে।",
+  forbidden: "এই কাজের অনুমতি নেই।",
 };
 export const errText = (e: unknown) => ERR[(e as Error)?.message] || "সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।";
 
@@ -38,4 +39,12 @@ export const fmtDT = (d?: string | null) => {
   if (!d) return "—";
   const x = new Date(d);
   return isNaN(x.getTime()) ? "—" : x.toLocaleString("bn-BD", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+};
+
+export const TYPE_LABEL: Record<string, string> = { subject: "বিষয়ভিত্তিক", topic: "টপিক প্র্যাকটিস", model: "ফুল মডেল টেস্ট" };
+
+export const fmtDur = (sec?: number | null) => {
+  if (sec === null || sec === undefined) return "—";
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m > 0 ? `${bn(m)} মিনিট ${bn(s)} সেকেন্ড` : `${bn(s)} সেকেন্ড`;
 };
